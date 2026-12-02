@@ -1,14 +1,11 @@
+require('dotenv').config();
 const { faker } = require('@faker-js/faker');
+const { hashPassword } = require('../src/utils/hash');
+const { applyCatalog } = require('./catalog');
 const { 
     sequelize, Role, User, Product, 
     ProductVariant, Cart, CartItem, Order, OrderItem 
-} = require('./src/models');
-
-const realShoeNames = [
-    'Nike Air Max 270', 'Adidas Ultraboost 22', 'Jordan 1 Retro High OG',
-    'Yeezy Boost 350 V2', 'Nike Air Force 1', 'Converse Chuck Taylor All Star',
-    'Vans Old Skool', 'New Balance 550', 'Puma Suede Classic', 'Asics Gel-Kayano 28'
-];
+} = require('../src/models');
 
 const seedDatabase = async () => {
     try {
@@ -25,56 +22,33 @@ const seedDatabase = async () => {
 
         // 2. Tạo Roles
         const roles = await Role.bulkCreate([
-            { code: 'ADMIN', name: 'Administrator' },
-            { code: 'USER', name: 'Regular User' }
+            { code: 'admin', name: 'Administrator' },
+            { code: 'user', name: 'Regular User' }
         ]);
         console.log('✔ Đã tạo Roles');
 
         // 3. Tạo Users
+        const password = await hashPassword('password123');
         const usersData = Array.from({ length: 5 }).map(() => ({
             first_name: faker.person.firstName(),
             last_name: faker.person.lastName(),
             email: faker.internet.email(),
-            password: 'password123',
+            password,
             phone: faker.phone.number(),
             role_id: roles[1].id,
             is_active: true
         }));
         const createdUsers = await User.bulkCreate(usersData);
-        console.log('✔ Đã tạo Users');
+        await User.bulkCreate([
+            { first_name: 'Admin', last_name: 'Local', email: 'admin@local.test', password, role_id: roles[0].id },
+            { first_name: 'User', last_name: 'Local', email: 'user@local.test', password, role_id: roles[1].id }
+        ]);
+        console.log('✔ Đã tạo Users (admin@local.test / user@local.test, mật khẩu password123)');
 
-        // 4. Tạo Products (Dùng hàm image mới của Faker v10)
-        const shuffledShoes = realShoeNames.sort(() => 0.5 - Math.random());
-        const productsData = shuffledShoes.slice(0, 10).map((name) => ({
-            name,
-            description: `Mẫu giày ${name} chính hãng, thiết kế tối ưu cho việc vận động.`,
-            image: faker.image.url({ width: 640, height: 480 }) 
-        }));
-        const createdProducts = await Product.bulkCreate(productsData, { individualHooks: true });
-        console.log('✔ Đã tạo Products');
-
-        // 5. Tạo Product Variants (Dùng hàm color mới của Faker v10)
-        const variantsData = [];
-        for (const product of createdProducts) {
-            variantsData.push(
-                {
-                    product_id: product.id,
-                    size: '40',
-                    color: faker.color.rgb({ casing: 'hex' }), // Fix lỗi faker.internet.color
-                    price: faker.number.float({ min: 100, max: 500, fractionDigits: 2 }),
-                    stock: 50
-                },
-                {
-                    product_id: product.id,
-                    size: '42',
-                    color: faker.color.rgb({ casing: 'hex' }), 
-                    price: faker.number.float({ min: 100, max: 500, fractionDigits: 2 }),
-                    stock: 20
-                }
-            );
-        }
-        const createdVariants = await ProductVariant.bulkCreate(variantsData);
-        console.log('✔ Đã tạo Variants với mã màu HEX');
+        // 4 + 5. Sản phẩm và biến thể theo từng hãng (xem catalog.js)
+        await applyCatalog({ Product, ProductVariant });
+        const createdVariants = await ProductVariant.findAll({ order: [['id', 'ASC']] });
+        console.log('✔ Đã tạo Products và Variants');
 
         // 6. Tạo Cart & Order mẫu cho User đầu tiên
         const firstUser = createdUsers[0];
@@ -88,7 +62,10 @@ const seedDatabase = async () => {
         const order = await Order.create({
             user_id: firstUser.id,
             total_price: createdVariants[1].price,
-            status: 'confirmed'
+            status: 'confirmed',
+            customer_name: `${firstUser.last_name} ${firstUser.first_name}`,
+            phone_number: '0900000000',
+            address: 'Địa chỉ mẫu, TP. Hồ Chí Minh'
         });
         await OrderItem.create({
             order_id: order.id,
