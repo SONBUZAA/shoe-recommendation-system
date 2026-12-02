@@ -1,7 +1,197 @@
 @import "tailwindcss";
 
+/* Bảng màu và font riêng: ghi đè màu mặc định của Tailwind nên áp dụng cho mọi trang */
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+  --color-black: #14201a;
+  --color-blue-50: #eef7f2;
+  --color-blue-100: #d6ede0;
+  --color-blue-200: #b0dbc5;
+  --color-blue-300: #7fc1a3;
+  --color-blue-400: #4da17f;
+  --color-blue-500: #2c8564;
+  --color-blue-600: #1f6b50;
+  --color-blue-700: #1a5642;
+  --color-blue-800: #164536;
+  --color-blue-900: #12392d;
+  --color-blue-950: #0a211a;
+  --color-indigo-50: #eef7f2;
+  --color-indigo-100: #d6ede0;
+  --color-indigo-200: #b0dbc5;
+  --color-indigo-300: #7fc1a3;
+  --color-indigo-400: #4da17f;
+  --color-indigo-500: #2c8564;
+  --color-indigo-600: #1f6b50;
+  --color-indigo-700: #1a5642;
+  --color-indigo-800: #164536;
+  --color-indigo-900: #12392d;
+  --color-indigo-950: #0a211a;
+  --color-orange-50: #fdf3ee;
+  --color-orange-100: #fae3d6;
+  --color-orange-200: #f4c3ac;
+  --color-orange-300: #ec9c78;
+  --color-orange-400: #e2754a;
+  --color-orange-500: #d35a2e;
+  --color-orange-600: #b94722;
+  --color-orange-700: #99371e;
+  --color-orange-800: #7c2f1f;
+  --color-orange-900: #662a1d;
+  --color-orange-950: #37130c;
+  --color-rose-50: #fdf3ee;
+  --color-rose-100: #fae3d6;
+  --color-rose-200: #f4c3ac;
+  --color-rose-300: #ec9c78;
+  --color-rose-400: #e2754a;
+  --color-rose-500: #d35a2e;
+  --color-rose-600: #b94722;
+  --color-rose-700: #99371e;
+  --color-rose-800: #7c2f1f;
+  --color-rose-900: #662a1d;
+  --color-rose-950: #37130c;
+  --color-amber-50: #fdf3ee;
+  --color-amber-100: #fae3d6;
+  --color-amber-200: #f4c3ac;
+  --color-amber-300: #ec9c78;
+  --color-amber-400: #e2754a;
+  --color-amber-500: #d35a2e;
+  --color-amber-600: #b94722;
+  --color-amber-700: #99371e;
+  --color-amber-800: #7c2f1f;
+  --color-amber-900: #662a1d;
+  --color-amber-950: #37130c;
+  --color-slate-50: #faf8f3;
+  --color-slate-100: #f3efe6;
+  --color-slate-200: #e6e0d2;
+  --color-slate-300: #d3cab8;
+  --color-slate-400: #a89e8b;
+  --color-slate-500: #7d7464;
+  --color-slate-600: #5f584b;
+  --color-slate-700: #494339;
+  --color-slate-800: #2f2b24;
+  --color-slate-900: #1e1b16;
+  --color-slate-950: #100e0b;
+  --color-gray-50: #faf8f3;
+  --color-gray-100: #f3efe6;
+  --color-gray-200: #e6e0d2;
+  --color-gray-300: #d3cab8;
+  --color-gray-400: #a89e8b;
+  --color-gray-500: #7d7464;
+  --color-gray-600: #5f584b;
+  --color-gray-700: #494339;
+  --color-gray-800: #2f2b24;
+  --color-gray-900: #1e1b16;
+  --color-gray-950: #100e0b;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.75rem;
+}
+
+body {
+  background: var(--color-slate-50);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
+
+.italic {
+  font-style: normal;
+}
+
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
   }
+}
+
+/* Hiệu ứng giao diện */
+@keyframes page-enter {
+  from { opacity: 0; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+.page-enter { animation: page-enter 0.4s ease-out backwards; }
+
+.reveal { opacity: 0; translate: 0 24px; transition: opacity 0.6s ease, translate 0.6s ease; height: 100%; }
+.reveal-in { opacity: 1; translate: 0 0; }
+
+.skeleton { position: relative; overflow: hidden; background: var(--color-slate-100); }
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: marquee 60s linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter, .skeleton::after, .marquee-track { animation: none; }
+  .reveal { opacity: 1; translate: 0 0; transition: none; }
+  .marquee { overflow-x: auto; }
+  .marquee-copy { display: none; }
+}
+
+/* Trang đăng nhập */
+@keyframes auth-gradient { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes auth-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -16px; } }
+@keyframes auth-blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -30px) scale(1.15); } }
+
+.auth-bg {
+  background: linear-gradient(120deg, #fff1b8, #ffd3e0, #d9ccff, #c4f1ff, #d9fbd0);
+  background-size: 300% 300%;
+  animation: auth-gradient 16s ease infinite;
+}
+.auth-blob { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.45; pointer-events: none; animation: auth-blob 18s ease-in-out infinite; }
+.auth-float { animation: auth-float 6s ease-in-out infinite; }
+
+.auth-input {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 2px solid var(--color-slate-200);
+  border-radius: 0.75rem;
+  padding-block: 0.75rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.auth-input:focus { border-color: #c026d3; box-shadow: 0 0 0 4px rgb(192 38 211 / 0.15); }
+
+.auth-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  padding: 0.875rem;
+  color: white;
+  font-weight: 700;
+  background: linear-gradient(90deg, #f97316, #db2777, #7c3aed, #db2777, #f97316);
+  background-size: 200% 100%;
+  box-shadow: 0 12px 24px -8px rgb(219 39 119 / 0.5);
+  animation: auth-gradient 6s linear infinite;
+  transition: transform 0.15s;
+}
+.auth-button:hover { transform: translateY(-2px); }
+.auth-button:active { transform: scale(0.98); }
+.auth-button:disabled { opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-bg, .auth-blob, .auth-float, .auth-button { animation: none; }
+}
+
+/* Logo lắc nhẹ khi rê chuột */
+.logo-mark { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+a:hover .logo-mark { transform: rotate(-8deg) scale(1.1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark { transition: none; }
 }

@@ -1,172 +1,153 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-import React, { useState, useEffect } from 'react';
-import { ArrowRight, Star, ShoppingCart, Heart, Zap, ShieldCheck, Truck } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { ArrowRight, ArrowUpRight, ShieldCheck, Truck, Headphones } from 'lucide-react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { API_URL } from '../../config/api';
+import { BRAND } from '../../config/brand';
+import { BRANDS } from '../../config/brands';
+import { imageUrl } from '../../utils/imageUrl';
+import Reveal from '../../components/common/Reveal';
+import ForYou from '../../components/product/ForYou';
+import PriceTag from '../../components/product/PriceTag';
+import ProductCard, { ProductGridSkeleton } from '../../components/product/ProductCard';
+import PromoBanner from '../../components/promo/PromoBanner';
+
+const PERKS = [
+    { icon: Truck, title: 'Giao hàng nhanh', text: 'Miễn phí cho đơn từ 2 triệu' },
+    { icon: ShieldCheck, title: 'Bảo hành 12 tháng', text: 'Cam kết chính hãng' },
+    { icon: Headphones, title: 'Hỗ trợ 24/7', text: 'Tư vấn size tận tình' },
+];
+
+// Ô ảnh lớn đầu trang, tự đổi sản phẩm sau vài giây
+function Showcase({ products }) {
+    const [index, setIndex] = useState(0);
+    const [paused, setPaused] = useState(false);
+
+    useEffect(() => {
+        if (paused || products.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const timer = setInterval(() => setIndex((i) => (i + 1) % products.length), 4000);
+        return () => clearInterval(timer);
+    }, [paused, products.length]);
+
+    const current = products[index % (products.length || 1)];
+    if (!current) return <div className="lg:col-span-5 skeleton rounded-3xl min-h-80" />;
+
+    return (
+        <Link
+            to={`/product/${current.slug}`}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            className="lg:col-span-5 group relative bg-orange-100 rounded-3xl overflow-hidden min-h-80"
+        >
+            {products.map((product, i) => (
+                <img
+                    key={product.id}
+                    src={imageUrl(product.image)}
+                    alt={i === index ? product.name : ''}
+                    loading={i === 0 ? 'eager' : 'lazy'}
+                    className={`absolute inset-0 w-full h-full object-cover transition duration-1000 group-hover:scale-105 ${i === index ? 'opacity-100' : 'opacity-0'}`}
+                />
+            ))}
+            <div className="absolute bottom-4 left-4 right-4 bg-white rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="font-display font-bold truncate">{current.name}</p>
+                    <PriceTag price={current.minPrice} original={current.originalMinPrice} percent={current.discountPercent} className="text-orange-600 font-semibold" />
+                </div>
+                <ArrowUpRight className="shrink-0" />
+            </div>
+        </Link>
+    );
+}
 
 const Home = () => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    // Lấy URL từ biến môi trường
-    const API_URL = import.meta.env.VITE_API_URL;
-    const BASE_URL = API_URL.replace('/api', '');
-
     useEffect(() => {
-        const fetchTopProducts = async () => {
-            try {
-                // Gọi API lấy sản phẩm
-                const response = await axios.get(`${API_URL}/products`);
-                // Lấy 8 sản phẩm mới nhất
-                setProducts(response.data.data.slice(0, 8)); 
-            } catch (error) {
-                console.error("Lỗi lấy dữ liệu trang chủ:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchTopProducts();
+        axios.get(`${API_URL}/products/variants`)
+            .then((res) => setProducts(res.data.data))
+            .catch((error) => console.error('Lỗi lấy dữ liệu trang chủ:', error))
+            .finally(() => setLoading(false));
     }, []);
 
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('vi-VN', { 
-            style: 'currency', 
-            currency: 'VND' 
-        }).format(price * 1000);
-    };
-
     return (
-        <div className="bg-white">
-            {/* HERO SECTION */}
-            <section className="relative bg-[#0a0a0a] overflow-hidden min-h-[80vh] flex items-center">
-                <div className="max-w-7xl mx-auto px-6 lg:px-8 py-20 flex flex-col md:flex-row items-center gap-12">
-                    <div className="flex-1 text-center md:text-left z-10">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-500 mb-6">
-                            <Zap size={14} fill="currentColor" />
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">New Collection 2026</span>
-                        </div>
-                        <h1 className="text-5xl md:text-7xl font-black text-white leading-[0.9] tracking-tighter uppercase italic">
-                            Bứt phá <br /> 
-                            <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-indigo-400">
-                                Mọi giới hạn
-                            </span>
-                        </h1>
-                        <p className="text-slate-400 mt-8 text-lg max-w-lg font-medium leading-relaxed">
-                            Khám phá những mẫu giày Sneaker với công nghệ tối tân nhất, định hình phong cách đường phố tương lai.
-                        </p>
-                        <div className="mt-12 flex flex-col sm:flex-row gap-6 justify-center md:justify-start">
-                            <Link to="/products" className="group px-10 py-5 bg-blue-600 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-500 flex items-center justify-center gap-3">
-                                Mua ngay <ArrowRight size={20} className="group-hover:translate-x-2 transition-transform" />
-                            </Link>
-                        </div>
+        <div>
+            <PromoBanner />
+
+            <section className="max-w-7xl mx-auto px-4 pt-8 grid lg:grid-cols-12 gap-4">
+                <div className="lg:col-span-7 bg-blue-900 text-white rounded-3xl p-8 md:p-14 flex flex-col justify-between gap-10">
+                    <p className="text-blue-200 text-sm font-semibold">{BRAND.tagline}</p>
+                    <h1 className="text-5xl md:text-7xl font-bold leading-[1.05]">
+                        Đôi giày hợp bạn,<br />
+                        <span className="text-orange-300">không cần giống ai.</span>
+                    </h1>
+                    <div className="flex flex-wrap gap-3">
+                        <Link to="/products" className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 px-7 py-4 rounded-full font-bold transition-colors">
+                            Khám phá ngay <ArrowRight size={18} />
+                        </Link>
+                        <Link to="/collections" className="inline-flex items-center border border-blue-400 hover:bg-blue-800 px-7 py-4 rounded-full font-bold transition-colors">
+                            Bộ sưu tập
+                        </Link>
                     </div>
-                    
-                    <div className="flex-1 relative">
-                        <div className="absolute inset-0 bg-blue-600/30 blur-[150px] rounded-full animate-pulse"></div>
-                        <img
-                            src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=2070"
-                            alt="Hero Shoe"
-                            className="relative z-10 w-full h-auto object-contain rotate-[-15deg] drop-shadow-[0_35px_35px_rgba(0,0,0,0.5)] transition-all duration-700 hover:rotate-0"
-                        />
+                </div>
+                <Showcase products={products.slice(0, 5)} />
+            </section>
+
+            <section className="max-w-7xl mx-auto px-4 mt-4 grid md:grid-cols-3 gap-4">
+                {PERKS.map((perk, i) => {
+                    const Icon = perk.icon;
+                    return (
+                        <Reveal key={perk.title} delay={i * 80}>
+                            <div className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center gap-4">
+                                <Icon className="text-blue-600 shrink-0" size={26} />
+                                <div>
+                                    <p className="font-bold text-sm">{perk.title}</p>
+                                    <p className="text-sm text-slate-500">{perk.text}</p>
+                                </div>
+                            </div>
+                        </Reveal>
+                    );
+                })}
+            </section>
+
+            {/* Dải hãng chạy ngang, dừng khi rê chuột. Bản sao thứ hai chỉ để chạy liền mạch */}
+            <section className="max-w-7xl mx-auto px-4 mt-4">
+                <div className="marquee">
+                    <div className="marquee-track">
+                        {[0, 1].map((copy) => (
+                            <div key={copy} className={`flex gap-3 pr-3 ${copy ? 'marquee-copy' : ''}`} aria-hidden={copy === 1}>
+                                {BRANDS.map((name) => (
+                                    <Link key={name} to={`/products?brand=${encodeURIComponent(name)}`} tabIndex={copy ? -1 : 0} className="shrink-0 bg-white border border-slate-200 rounded-2xl px-8 py-5 font-display font-bold text-lg whitespace-nowrap hover:bg-blue-900 hover:text-white transition-colors">
+                                        {name}
+                                    </Link>
+                                ))}
+                            </div>
+                        ))}
                     </div>
                 </div>
             </section>
 
-            {/* TRUST INDICATORS */}
-            <section className="border-y border-slate-100 py-10 bg-slate-50/50">
-                <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div className="flex items-center gap-4 justify-center">
-                        <div className="p-3 bg-white rounded-2xl shadow-sm text-blue-600"><Truck size={24} /></div>
-                        <div>
-                            <p className="font-black uppercase text-[10px] tracking-widest">Giao hàng hỏa tốc</p>
-                            <p className="text-xs text-slate-500 font-bold">Miễn phí cho đơn từ 2tr</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-4 justify-center">
-                        <div className="p-3 bg-white rounded-2xl shadow-sm text-blue-600"><ShieldCheck size={24} /></div>
-                        <div>
-                            <p className="font-black uppercase text-[10px] tracking-widest">Bảo hành 12 tháng</p>
-                            <p className="text-xs text-slate-500 font-bold">Cam kết chính hãng 100%</p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-4 justify-center">
-                        <div className="p-3 bg-white rounded-2xl shadow-sm text-blue-600"><Star size={24} /></div>
-                        <div>
-                            <p className="font-black uppercase text-[10px] tracking-widest">Hỗ trợ 24/7</p>
-                            <p className="text-xs text-slate-500 font-bold">Tư vấn size tận tình</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+            <ForYou />
 
-            {/* PRODUCT GRID */}
-            <section className="max-w-7xl mx-auto px-6 lg:px-8 py-24">
-                <div className="flex items-end justify-between mb-16">
-                    <div>
-                        <p className="text-blue-600 font-black uppercase text-[10px] tracking-[0.3em] mb-2">Trendings</p>
-                        <h2 className="text-4xl font-black text-slate-900 uppercase italic tracking-tighter">Sản phẩm nổi bật</h2>
-                    </div>
-                    <Link to="/products" className="group flex items-center gap-3 text-slate-900 font-black uppercase text-xs tracking-widest hover:text-blue-600 transition-colors">
-                        Xem tất cả <div className="p-2 bg-slate-100 rounded-full group-hover:bg-blue-600 group-hover:text-white transition-all"><ArrowRight size={14} /></div>
+            <section className="max-w-7xl mx-auto px-4 py-20">
+                <div className="flex items-end justify-between mb-8 border-b border-slate-300 pb-4">
+                    <h2 className="text-3xl md:text-4xl font-bold">Mới về kệ</h2>
+                    <Link to="/products" className="flex items-center gap-2 font-semibold text-blue-700 hover:text-orange-600">
+                        Xem tất cả <ArrowRight size={16} />
                     </Link>
                 </div>
 
                 {loading ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {[1, 2, 3, 4].map(i => (
-                            <div key={i} className="animate-pulse bg-slate-100 rounded-2rem aspect-3/4"></div>
-                        ))}
-                    </div>
+                    <ProductGridSkeleton count={4} />
+                ) : products.length === 0 ? (
+                    <p className="text-slate-500">Chưa có sản phẩm nào.</p>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {products.map((product) => {
-                            const price = product.variants?.[0]?.price || 0;
-                            const imgUrl = product.image?.startsWith('http') 
-                                ? product.image 
-                                : `${BASE_URL}/${product.image}`;
-
-                            return (
-                                <div key={product.id} className="group relative">
-                                    <Link to={`/product/${product.slug}`} className="block">
-                                        <div className="relative aspect-4/5 bg-slate-100 rounded-2rem overflow-hidden mb-6">
-                                            <img
-                                                src={imgUrl}
-                                                alt={product.name}
-                                                className="w-full h-full object-cover mix-blend-multiply group-hover:scale-110 transition-transform duration-700"
-                                            />
-                                            <div className="absolute top-4 right-4 translate-x-12 opacity-0 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-500">
-                                                <button className="p-4 bg-white/80 backdrop-blur-md shadow-xl rounded-2xl text-slate-900 hover:bg-black hover:text-white transition-all">
-                                                    <Heart size={18} />
-                                                </button>
-                                            </div>
-                                            <div className="absolute bottom-4 left-4">
-                                                <div className="bg-white/90 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
-                                                    <Star size={10} fill="#facc15" className="text-yellow-400" />
-                                                    <span className="text-[10px] font-black">4.9</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="space-y-2">
-                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                                                {product.category || 'Lifestyle'}
-                                            </p>
-                                            <h3 className="font-black text-slate-900 uppercase italic tracking-tighter group-hover:text-blue-600 transition-colors truncate">
-                                                {product.name}
-                                            </h3>
-                                            <div className="flex items-center justify-between">
-                                                <span className="text-lg font-black text-slate-900 italic tracking-tighter">
-                                                    {formatPrice(price)}
-                                                </span>
-                                                <div className="p-3 rounded-2xl bg-slate-900 text-white group-hover:bg-blue-600 transition-colors">
-                                                    <ShoppingCart size={16} />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </Link>
-                                </div>
-                            );
-                        })}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        {products.map((product, i) => (
+                            <Reveal key={product.id} delay={(i % 4) * 80}>
+                                <ProductCard product={product} />
+                            </Reveal>
+                        ))}
                     </div>
                 )}
             </section>

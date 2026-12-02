@@ -1,51 +1,35 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import UserLayout from './components/layouts/user/userLayout';
-import AdminLayout from './components/layouts/admin/adminLayout';
-import ProtectedRoute from './components/ProtectedRoute';
+import ProtectedRoute from './components/common/ProtectedRoute';
 
 import NotFound from './pages/NotFound';
-import Auth from './pages/Auth';
 import Home from './pages/user/Home';
-import ProfilePage from './pages/user/Profile';
 import Product from './pages/user/Product';
 import ProductDetail from './pages/user/ProductDetail';
-import Cart from './pages/user/Cart';
-import Checkout from './pages/user/Checkout';
-import MyOrders from './pages/user/MyOrders';
-import VNPAYReturn from './pages/VNPAYReturn';
-import PaymentResult from './pages/user/PaymentResult';
-import Collections from './pages/user/Collections';
 
-import Dashboard from './pages/admin/Dashboard';
-import RolePage from './pages/admin/role/RolePage';
-import UserPage from './pages/admin/user/UserPage';
-import ProductPage from './pages/admin/product/ProductPage';
-import VariantPage from './pages/admin/product-variant/VariantPage';
-import OrderPage from './pages/admin/order/OrderPage';
-
-// Component bảo vệ Route Admin
-const AdminRoute = ({ children }) => {
-  const userData = localStorage.getItem('user');
-  let user = null;
-
-  try {
-    user = userData ? JSON.parse(userData) : null;
-  } catch (e) {
-    user = null;
-    console.log(e);
-
-  }
-
-  if (!user || user.role?.code !== 'admin') {
-    // Nếu không phải admin hoặc chưa đăng nhập, đá về trang login
-    return <Navigate to="/auth/login" replace />;
-  }
-  return children;
-};
+const AdminLayout = lazy(() => import('./components/layouts/admin/adminLayout'));
+const Auth = lazy(() => import('./pages/Auth'));
+const ProfilePage = lazy(() => import('./pages/user/Profile'));
+const Cart = lazy(() => import('./pages/user/Cart'));
+const Checkout = lazy(() => import('./pages/user/Checkout'));
+const MyOrders = lazy(() => import('./pages/user/MyOrders'));
+const VNPAYReturn = lazy(() => import('./pages/user/VNPAYReturn'));
+const PaymentResult = lazy(() => import('./pages/user/PaymentResult'));
+const Collections = lazy(() => import('./pages/user/Collections'));
+const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
+const RolePage = lazy(() => import('./pages/admin/role/RolePage'));
+const Wishlist = lazy(() => import('./pages/user/Wishlist'));
+const UserPage = lazy(() => import('./pages/admin/user/UserPage'));
+const ProductPage = lazy(() => import('./pages/admin/product/ProductPage'));
+const VariantPage = lazy(() => import('./pages/admin/product-variant/VariantPage'));
+const OrderPage = lazy(() => import('./pages/admin/order/OrderPage'));
+const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 
 function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>}>
       <Routes>
         {/* ROUTES USER */}
         <Route path="/" element={<UserLayout />}>
@@ -55,6 +39,7 @@ function App() {
           <Route path="/order/vnpay-return" element={<VNPAYReturn />} />
           <Route path="/payment-result" element={<PaymentResult />} />
           <Route path="/collections" element={<Collections />} />
+          <Route path="/wishlist" element={<Wishlist />} />
 
           {/* Trang yêu cầu đăng nhập (Role nào cũng được) */}
           <Route path='profile' element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
@@ -82,8 +67,10 @@ function App() {
 
         {/* AUTH */}
         <Route path="/auth/login" element={<Auth />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
