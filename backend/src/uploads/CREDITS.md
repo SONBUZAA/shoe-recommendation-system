@@ -1,0 +1,65 @@
+# Nguồn ảnh (Wikimedia Commons và Openverse)
+
+Ảnh đã được thu nhỏ. Giữ file này khi dùng lại ảnh.
+
+- `commons-nike-air-max-270.jpg`: HI 622, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Air_Max_270_BV2517-400.jpg
+- `commons-nike-dunk-low.jpg`: Doge24190, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Dunk_Low_Retro_%22Varsity_Green%22.jpg
+- `commons-adidas-ultraboost-22.jpg`: Dough4872, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Adidas_Ultra_Boost_4_running_shoes.jpeg
+- `commons-adidas-samba-og.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Adidas_Samba_OG.jpg
+- `commons-adidas-superstar.jpg`: Yahoo! Blog from Sunnyvale, California, USA, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Adidas_Superstar_shoes_pair.jpg
+- `commons-converse-chuck-70.jpg`: Converse, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Converse-Chuck_70.jpg
+- `commons-vans-authentic.jpg`: Mediatrotter, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Vans_Authentic_schwarz.jpg
+- `commons-puma-palermo.jpg`: PUMA, CC BY 4.0, https://commons.wikimedia.org/wiki/File:23AW_SP_Select_Palermo_26.jpg
+- `commons-puma-speedcat.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Puma_Speedcat.jpg
+- `commons-vans-old-skool.jpg`: abdelazar, CC BY-NC-SA 2.0, https://www.flickr.com/photos/55861234@N03/36637785644
+- `commons-vans-sk8-hi.jpg`: Fede Martinez 13, CC BY-ND 2.0, https://www.flickr.com/photos/41141298@N05/5707822685
+- `commons-nike-cortez.jpg`: Paul Broeker, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Cortez_white_with_black_swoosh.jpg
+- `commons-nike-air-max-90.jpg`: Mfagoaguna1, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Air_Max_90.jpg
+- `commons-nike-air-max-97.jpg`: Choledocho, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Air_Max_97.jpg
+- `commons-nike-air-max-plus.jpg`: Bojan Cvetanović, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Air_Max_Plus_(604133-050).jpg
+- `commons-nike-air-max-180.jpg`: Jimmka89, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Air_Max_180.jpg
+- `commons-nike-air-max-95.jpg`: Footshop, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Air_Max_95.png
+- `commons-nike-air-huarache.jpg`: Ssu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Air_Huarache,_black_and_white.jpg
+- `commons-nike-zoom-pegasus-33.jpg`: marcasdezapatillas, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike-zoom-pegasus-33.jpg
+- `commons-nike-zoom-pegasus-38.jpg`: Ssu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Nike_Zoom_Pegasus_38_running_shoe.jpg
+- `commons-air-jordan-4.jpg`: Osyffar, CC0, https://commons.wikimedia.org/wiki/File:Nike_Air_Jordan_IV.jpg
+- `commons-air-jordan-3-retro.jpg`: Pangalau, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Air_Jordan_3_Retro.jpg
+- `commons-air-jordan-1-mid.jpg`: Pangalau, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Air_Jordan_1_Mid_02.jpg
+- `commons-air-jordan-xxxvi.jpg`: Doge24190, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Air_Jordan_XXXVI.jpg
+- `commons-adidas-stan-smith.jpg`: HI 622, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Adidas_Stan_Smith_Vintage_et_Adidas_Stan_Smith_2015.jpg
+- `commons-adidas-gazelle-indoor.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Adidas_Gazelle_Indoor.jpg
+- `commons-adidas-nmd-r1.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Adidas_NMD_R1.jpg
+- `commons-adidas-campus-00s.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Adidas_Campus_00s.jpg
+- `commons-adidas-handball-spezial.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Adidas_Handball_Spezial.jpg
+- `commons-adidas-zx-flux.jpg`: Antoninwat, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Adidas-zx-flux-white-core-black-1.jpg
+- `commons-adidas-forum-low.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Adidas_Forum.jpg
+- `commons-adidas-predator.jpg`: Pangalau, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Adidas_Predator_OG_1994_Soft_Ground_(John_Collins)_01.jpg
+- `commons-adidas-adilette-22.jpg`: Pangalau, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Adidas_Adilette_22.jpg
+- `commons-converse-one-star.jpg`: Converse, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Converse_One-Star.jpg
+- `commons-converse-jack-purcell.jpg`: Quercus acuta, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jack_Purcell_-_Converse_-_01.jpg
+- `commons-converse-all-star-low.jpg`: Rachmaninoff, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Converse_All_Star_low_top_red.jpg
+- `commons-puma-clyde.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Puma_Clyde.jpg
+- `commons-new-balance-574.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:New_Balance_574.jpg
+- `commons-new-balance-990.jpg`: slgckgc, CC BY 2.0, https://commons.wikimedia.org/wiki/File:New_Balance_Women%27s_990_Running_Shoes.jpg
+- `commons-new-balance-550.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:New_Balance_550.jpg
+- `commons-asics-gel-kayano-26.jpg`: Petar Milošević, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ASICS_Gel-Kayano_26_(womens).jpg
+- `commons-asics-gel-lyte-iii.jpg`: Nhus8908, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:ASICS_x_Afew_Gel_Lyte_III_%27Koi%27.jpg
+- `commons-asics-gel-1130.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Asics_Gel-1130.jpg
+- `commons-onitsuka-tiger-mexico-66.jpg`: FRED, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:ASICS.Onitsuka_Tiger.Mexico_66.White.Blue.Red.JPG
+- `commons-reebok-pump.jpg`: Ged Carroll, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Reebok_Pump_brown.jpg
+- `commons-saucony-jazz.jpg`: CesarRincon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Saucony_Jazz.jpg
+- `commons-hoka-bondi-6.jpg`: Ssu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hoka_One_One_-_Bondi_6.jpg
+- `commons-hoka-speedgoat.jpg`: Karldmartini, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hoka_One_One_shoe_animation.gif
+- `commons-on-cloud.jpg`: Aw1805, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:On_Cloud_Running_Shoes.jpg
+- `commons-salomon-speedcross.jpg`: Jjanhone, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Salomon_trail_running_shoes_women_Speedcross.jpg
+- `commons-brooks-ghost-14.jpg`: Petar Milošević, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Brooks_Ghost_14_GTX.jpg
+- `commons-mizuno-wave-horizon-5.jpg`: Ssu, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mizuno_Wave_Horizon_5_running_shoe.jpg
+- `commons-mizuno-wave-ibuki-2.jpg`: Petar Milošević, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Mizuno_Wave_Ibuki_2.jpg
+- `commons-timberland-pro-splitrock.jpg`: Best For My Feet, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Timberland_Pro_Splitrock_work_boots.jpg
+- `commons-dr-martens-1460.jpg`: Pannet, CC BY 4.0, https://commons.wikimedia.org/wiki/File:Dr._Martens_1460_01.jpg
+- `commons-birkenstock-arizona.jpg`: Phiarc, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Birkenstock_Arizona_ESD.jpg
+- `commons-diadora-camaro.jpg`: WorldTravleerAndPhotoTaker, CC0, https://commons.wikimedia.org/wiki/File:Diadora_CAMARO_M2_sneaker.jpg
+- `commons-karhu-retro-runner.jpg`: Mangan02, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Karhu_shoe.jpg
+- `commons-balenciaga-triple-s.jpg`: Mossmoon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:2023-07-15-Balenciaga-Triple-S-2.jpg
+- `commons-skechers-energy.jpg`: RBCt11, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Skechers_Energy_2_-_Cruise_Control.jpg
+- `commons-puma-clyde-leather.jpg`: LeDroider, CC0, https://commons.wikimedia.org/wiki/File:Puma_Clyde_leather_blue.jpg
