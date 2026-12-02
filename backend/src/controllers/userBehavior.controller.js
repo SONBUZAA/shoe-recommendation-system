@@ -1,15 +1,38 @@
+const jwt = require('jsonwebtoken');
 const UserBehaviorService = require('../services/userBehavior.service');
+const { getForYou } = require('../services/forYou.service');
+
+const userIdFromToken = (req) => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        return token ? jwt.verify(token, process.env.JWT_SECRET).id : null;
+    } catch {
+        return null;
+    }
+};
 
 class UserBehaviorController {
     async track(req, res) {
         try {
-            const { variant_id, action, userId } = req.body; // userId từ localStorage gửi lên
+            const { variant_id, action } = req.body;
+            if (!variant_id || !['view', 'add_to_cart', 'purchase'].includes(action)) {
+                return res.status(400).json({ success: false, error: 'Dữ liệu không hợp lệ' });
+            }
             await UserBehaviorService.trackAction({
-                userId: userId || null,
+                userId: userIdFromToken(req),
                 variantId: variant_id,
                 action
             });
             res.status(200).json({ success: true });
+        } catch (error) {
+            res.status(500).json({ success: false, error: error.message });
+        }
+    }
+
+    async forYou(req, res) {
+        try {
+            const data = await getForYou(userIdFromToken(req));
+            res.status(200).json({ success: true, data });
         } catch (error) {
             res.status(500).json({ success: false, error: error.message });
         }

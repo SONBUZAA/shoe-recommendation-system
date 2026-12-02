@@ -2,10 +2,15 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
-import { ShoppingCart, ChevronRight, ShieldCheck, Truck, Plus, Minus, Info } from 'lucide-react';
+import { ShoppingCart, ChevronRight, ShieldCheck, Truck, Plus, Minus } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useCart } from '../../context/CartContext';
-import RecommendationList from '../../components/RecommendationList';
+import RecommendationList from '../../components/product/RecommendationList';
+import SizeAdvisor from '../../components/product/SizeAdvisor';
+import WishlistButton from '../../components/product/WishlistButton';
+import PriceTag from '../../components/product/PriceTag';
+import { colorName } from '../../utils/colorName';
+import { API_URL, SERVER_URL } from '../../config/api';
 
 const ProductDetail = () => {
     const { slug } = useParams();
@@ -13,8 +18,7 @@ const ProductDetail = () => {
     const { updateCartCount } = useCart();
 
     // Biến môi trường
-    const API_URL = import.meta.env.VITE_API_URL;
-    const BASE_URL = API_URL.replace('/api', '');
+    const BASE_URL = SERVER_URL;
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -71,17 +75,9 @@ const ProductDetail = () => {
     // Hàm trackUserAction (Gửi dữ liệu về AI Recommendation)
     const trackUserAction = async (variant_id, action) => {
         try {
-            const userStorage = localStorage.getItem('user');
-            let userId = null;
-            if (userStorage) {
-                const userData = JSON.parse(userStorage);
-                userId = userData.id;
-            }
-
             await axios.post(`${API_URL}/behavior/track`, {
                 variant_id,
-                action,
-                userId
+                action
             });
         } catch (err) {
             console.warn("Tracking hint:", action, err.message);
@@ -91,13 +87,13 @@ const ProductDetail = () => {
     const handleAddToCart = async () => {
         if (!currentVariant) {
             toast.error("Vui lòng chọn Kích cỡ!");
+            document.getElementById('size-picker')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
         }
 
         const token = localStorage.getItem('token');
         if (!token) {
-            toast.error("Vui lòng đăng nhập để mua hàng!");
-            navigate('/auth/login');
+            navigate('/auth/login', { state: { message: 'Vui lòng đăng nhập để mua hàng', from: { pathname: `/product/${slug}` } } });
             return;
         }
 
@@ -133,11 +129,8 @@ const ProductDetail = () => {
     const colors = [...new Set(product.variants.map(v => v.color))];
     const sizesForColor = product.variants
         .filter(v => v.color === selectedColor)
-        .map(v => ({ size: v.size, stock: v.stock }));
-
-    const formatPrice = (price) => {
-        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price * 1000);
-    };
+        .map(v => ({ size: v.size, stock: v.stock }))
+        .sort((a, b) => a.size.localeCompare(b.size, undefined, { numeric: true }));
 
     return (
         <div className="max-w-7xl mx-auto px-6 py-12 lg:py-20">
@@ -166,21 +159,30 @@ const ProductDetail = () => {
                 {/* Thông tin chi tiết */}
                 <div className="flex flex-col">
                     <div className="mb-10">
-                        <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-[0.2em] mb-4">
-                            Chính hãng 100%
-                        </span>
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-[0.2em]">
+                                {product.brand ? `${product.brand} · ` : ''}Chính hãng 100%
+                            </span>
+                            <WishlistButton
+                                product={{
+                                    id: product.id,
+                                    name: product.name,
+                                    slug: product.slug,
+                                    image: product.image,
+                                    minPrice: product.variants.length ? Math.min(...product.variants.map((v) => parseFloat(v.price))) : 0,
+                                }}
+                            />
+                        </div>
                         <h1 className="text-5xl lg:text-6xl font-black text-slate-900 uppercase italic tracking-tighter leading-[0.9] mb-6">
                             {product.name}
                         </h1>
                         <div className="flex items-center gap-4">
-                            <p className="text-4xl font-black text-blue-600 tracking-tighter italic">
-                                {currentVariant
-                                    ? formatPrice(currentVariant.price)
-                                    : product.variants?.[0]
-                                        ? formatPrice(product.variants[0].price)
-                                        : formatPrice(0) // Fallback if no variants exist
-                                }
-                            </p>
+                            <PriceTag
+                                price={(currentVariant || product.variants[0])?.price}
+                                original={(currentVariant || product.variants[0])?.originalPrice}
+                                percent={(currentVariant || product.variants[0])?.discountPercent}
+                                className="text-4xl font-black text-blue-600 tracking-tighter italic"
+                            />
                             {!currentVariant && (
                                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest animate-bounce">
                                     ← Chọn size để cập nhật giá
@@ -192,12 +194,14 @@ const ProductDetail = () => {
                     {/* Chọn Màu */}
                     <div className="mb-8">
                         <div className="flex justify-between items-center mb-4">
-                            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Màu sắc: <span className="text-slate-900 ml-2">{selectedColor}</span></p>
+                            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Màu sắc: <span className="text-slate-900 ml-2">{colorName(selectedColor)}</span></p>
                         </div>
                         <div className="flex flex-wrap gap-4">
                             {colors.map(color => (
                                 <button
                                     key={color}
+                                    aria-label={colorName(color)}
+                                    title={colorName(color)}
                                     onClick={() => { setSelectedColor(color); setSelectedSize(null); }}
                                     className={`w-12 h-12 rounded-2xl border-2 transition-all p-1 group ${selectedColor === color ? 'border-slate-900 scale-110 shadow-xl' : 'border-transparent hover:border-slate-200'}`}
                                 >
@@ -211,11 +215,12 @@ const ProductDetail = () => {
                     <div className="mb-10">
                         <div className="flex justify-between items-center mb-4">
                             <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Kích cỡ US/EU</p>
-                            <button className="text-[10px] font-bold text-blue-600 underline flex items-center gap-1">
-                                <Info size={12} /> Bảng size
-                            </button>
                         </div>
-                        <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+                        <SizeAdvisor
+                            availableSizes={sizesForColor.filter((s) => s.stock > 0).map((s) => s.size)}
+                            onPick={setSelectedSize}
+                        />
+                        <div id="size-picker" className="grid grid-cols-4 sm:grid-cols-5 gap-3">
                             {sizesForColor.map(({ size, stock }) => (
                                 <button
                                     key={size}
@@ -252,13 +257,13 @@ const ProductDetail = () => {
 
                         <button
                             onClick={handleAddToCart}
-                            disabled={!currentVariant || currentVariant.stock === 0 || isSubmitting}
+                            disabled={currentVariant?.stock === 0 || isSubmitting}
                             className="flex-1 bg-blue-600 text-white py-5 rounded-1.5rem font-black uppercase text-xs tracking-[0.2em] hover:bg-slate-900 transition-all shadow-xl shadow-blue-100 flex items-center justify-center gap-3 disabled:bg-slate-200 disabled:shadow-none group"
                         >
                             {isSubmitting ? (
                                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                             ) : (
-                                <><ShoppingCart size={18} className="group-hover:-translate-y-1 transition-transform" /> {currentVariant?.stock === 0 ? 'Hết hàng' : 'Thêm vào giỏ'}</>
+                                <><ShoppingCart size={18} className="group-hover:-translate-y-1 transition-transform" /> {currentVariant?.stock === 0 ? 'Hết hàng' : currentVariant ? 'Thêm vào giỏ' : 'Chọn size để mua'}</>
                             )}
                         </button>
                     </div>
@@ -270,7 +275,7 @@ const ProductDetail = () => {
                                 <Truck size={16} />
                             </div>
                             <p className="text-[10px] font-black uppercase tracking-widest text-slate-900 italic">Miễn phí giao hàng</p>
-                            <p className="text-[10px] text-slate-400 font-medium">Cho hóa đơn từ 1.000.000đ</p>
+                            <p className="text-[10px] text-slate-400 font-medium">Cho hóa đơn từ 2.000.000đ</p>
                         </div>
                         <div className="flex flex-col gap-2">
                             <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm">
