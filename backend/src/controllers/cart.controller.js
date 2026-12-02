@@ -68,6 +68,7 @@ class CartController {
             const { quantity } = req.body;
 
             const item = await CartService.updateQuantity(
+                req.user.id,
                 req.params.id,
                 quantity
             );
@@ -91,7 +92,7 @@ class CartController {
     // =========================
     async removeItem(req, res) {
         try {
-            await CartService.removeItem(req.params.id);
+            await CartService.removeItem(req.user.id, req.params.id);
 
             res.status(200).json({
                 success: true,

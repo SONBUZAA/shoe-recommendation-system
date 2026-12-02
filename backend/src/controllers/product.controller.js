@@ -123,13 +123,14 @@ class ProductController {
     async getHomeProducts(req, res) {
         try {
             const page = parseInt(req.query.page) || 1;
-            const pageSize = 8; // Mặc định 8 sản phẩm mỗi trang cho đẹp
+            const pageSize = Math.min(Math.max(parseInt(req.query.pageSize) || 8, 1), 48);
             const offset = (page - 1) * pageSize;
 
             const result = await ProductService.getAllProductsHome({
                 offset,
                 limit: pageSize,
-                search: req.query.search
+                search: req.query.search,
+                brand: req.query.brand
             });
 
             res.status(200).json({
@@ -137,6 +138,14 @@ class ProductController {
                 data: result.rows,
                 total: result.count
             });
+        } catch (error) {
+            res.status(500).json({ success: false, message: error.message });
+        }
+    }
+
+    async getBrands(req, res) {
+        try {
+            res.status(200).json({ success: true, data: await ProductService.getBrands() });
         } catch (error) {
             res.status(500).json({ success: false, message: error.message });
         }

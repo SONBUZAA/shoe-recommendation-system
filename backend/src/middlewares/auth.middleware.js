@@ -21,7 +21,7 @@ module.exports = async function authMiddleware(req, res, next) {
             include: [{ model: Role, as: 'role' }]
         });
 
-        if (!user) {
+        if (!user || !user.is_active) {
             return res.status(401).json({
                 success: false,
                 message: 'User not found'

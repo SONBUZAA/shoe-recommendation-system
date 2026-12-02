@@ -10,6 +10,7 @@ const Order = sequelize.define('Order', {
     customer_name: { type: DataTypes.STRING, allowNull: false },
     phone_number: { type: DataTypes.STRING, allowNull: false },
     address: { type: DataTypes.TEXT, allowNull: false },
+    note: { type: DataTypes.TEXT },
     // Thanh toán
     payment_method: {
         type: DataTypes.ENUM('COD', 'VNPAY'), // Thêm VNPAY

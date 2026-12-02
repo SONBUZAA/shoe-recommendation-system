@@ -100,14 +100,29 @@ class OrderController {
         try {
             const { id } = req.params;
             const { status } = req.body;
-            const order = await Order.findByPk(id);
+            if (!Order.rawAttributes.status.values.includes(status)) {
+                return res.status(400).json({ success: false, message: 'Trạng thái không hợp lệ' });
+            }
+
+            const order = await Order.sequelize.transaction(async (t) => {
+                const found = await Order.findByPk(id, { transaction: t, lock: t.LOCK.UPDATE });
+                if (!found) return null;
+                if (found.status === 'cancelled' && status !== 'cancelled') {
+                    throw Object.assign(new Error('Đơn đã huỷ, không thể mở lại'), { status: 400 });
+                }
+                if (status === 'cancelled' && found.status !== 'cancelled') {
+                    const items = await OrderItem.findAll({ where: { order_id: found.id }, transaction: t });
+                    for (const item of items) {
+                        await ProductVariant.increment('stock', { by: item.quantity, where: { id: item.variant_id }, transaction: t });
+                    }
+                }
+                return found.update({ status }, { transaction: t });
+            });
             if (!order) return res.status(404).json({ success: false, message: 'Không tìm thấy đơn hàng' });
 
-            order.status = status;
-            await order.save();
             res.status(200).json({ success: true, message: 'Cập nhật thành công', data: order });
         } catch (error) {
-            res.status(500).json({ success: false, message: error.message });
+            res.status(error.status || 500).json({ success: false, message: error.message });
         }
     }
 

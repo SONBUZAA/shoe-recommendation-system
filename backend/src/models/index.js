@@ -26,9 +26,4 @@ const db = {
 // Khởi tạo các quan hệ
 initRelationships(db);
 
-// Sync database
-sequelize.sync({ force: false })
-    .then(() => console.log('✔ Database synced successfully'))
-    .catch((error) => console.error('Sequelize sync error:', error));
-
 module.exports = db;

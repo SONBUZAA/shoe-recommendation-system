@@ -17,4 +17,11 @@ const User = sequelize.define('User', {
     timestamps: true
 });
 
+// Không bao giờ trả mật khẩu ra API
+User.prototype.toJSON = function () {
+    const values = { ...this.get({ plain: true }) };
+    delete values.password;
+    return values;
+};
+
 module.exports = User;
