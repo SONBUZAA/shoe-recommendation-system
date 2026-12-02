@@ -1,10 +1,26 @@
 const { Cart, CartItem, ProductVariant, User, Product } = require('../models');
+const { priceFor } = require('./promotion.service');
 
 class CartService {
     // ==========================================
     // ADD TO CART (Thêm hoặc cập nhật số lượng)
     // ==========================================
+    static async findOwnItem(userId, cartItemId) {
+        const item = await CartItem.findOne({
+            where: { id: cartItemId },
+            include: [
+                { model: Cart, as: 'cart', where: { user_id: userId }, attributes: [] },
+                { model: ProductVariant, as: 'variant' }
+            ]
+        });
+        if (!item) throw new Error('Cart item not found');
+        return item;
+    }
+
     static async addToCart(userId, variantId, quantity = 1) {
+        quantity = Number(quantity);
+        if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Số lượng không hợp lệ');
+
         const t = await Cart.sequelize.transaction();
         try {
             // 1. Tìm hoặc tạo Cart cho User
@@ -84,7 +100,7 @@ class CartService {
                                 {
                                     model: Product,
                                     as: 'product',
-                                    attributes: ['name','image'] // Hiện sản phẩm nào
+                                    attributes: ['name', 'image', 'slug', 'brand'] // Hiện sản phẩm nào
                                 }
                             ]
                         }
@@ -93,18 +109,22 @@ class CartService {
             ]
         });
 
-        return cart;
+        if (!cart) return cart;
+        const data = cart.toJSON();
+        for (const item of data.items) {
+            if (item.variant) Object.assign(item.variant, priceFor(item.variant.product, item.variant.price));
+        }
+        return data;
     }
 
     // ==========================================
     // UPDATE QUANTITY (Cập nhật trực tiếp số lượng)
     // ==========================================
-    static async updateQuantity(cartItemId, quantity) {
-        const item = await CartItem.findByPk(cartItemId, {
-            include: [{ model: ProductVariant, as: 'variant' }]
-        });
+    static async updateQuantity(userId, cartItemId, quantity) {
+        quantity = Number(quantity);
+        if (!Number.isInteger(quantity)) throw new Error('Số lượng không hợp lệ');
 
-        if (!item) throw new Error('Cart item not found');
+        const item = await this.findOwnItem(userId, cartItemId);
 
         if (quantity <= 0) {
             await item.destroy();
@@ -124,12 +144,9 @@ class CartService {
     // ==========================================
     // REMOVE ITEM (Xóa 1 dòng item)
     // ==========================================
-    static async removeItem(cartItemId) {
-        const deleted = await CartItem.destroy({
-            where: { id: cartItemId }
-        });
-
-        if (!deleted) throw new Error('Cart item not found');
+    static async removeItem(userId, cartItemId) {
+        const item = await this.findOwnItem(userId, cartItemId);
+        await item.destroy();
         return { success: true };
     }
 

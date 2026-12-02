@@ -5,6 +5,7 @@ import axios from 'axios';
 import { MapPin, CreditCard, ChevronLeft, PackageCheck, ShieldCheck, Info } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useCart } from '../../context/CartContext';
+import { API_URL, SERVER_URL } from '../../config/api';
 
 const Checkout = () => {
     const navigate = useNavigate();
@@ -15,8 +16,7 @@ const Checkout = () => {
     const [paymentMethod, setPaymentMethod] = useState('cod');
     
     // Sử dụng ENV
-    const API_URL = import.meta.env.VITE_API_URL;
-    const BASE_URL = API_URL.replace('/api', '');
+    const BASE_URL = SERVER_URL;
     const token = localStorage.getItem('token');
 
     const [shippingData, setShippingData] = useState({
@@ -179,7 +179,7 @@ const Checkout = () => {
                             {/* VNPAY */}
                             <div onClick={() => setPaymentMethod('vnpay')} className={`group p-6 border-2 cursor-pointer rounded-2rem transition-all flex flex-col gap-4 ${paymentMethod === 'vnpay' ? 'border-blue-600 bg-blue-50/50 shadow-2xl shadow-blue-100' : 'border-slate-100 hover:border-slate-200 bg-slate-50'}`}>
                                 <div className="flex justify-between items-start">
-                                    <img src="https://vinadesign.vn/uploads/thumbnails/800/2023/05/vnpay-logo-vinadesign-25-12-59-16.jpg" alt="vnpay" className="h-8 object-contain rounded-lg" />
+                                    <span className="font-black text-2xl text-sky-700">VN<span className="text-red-600">PAY</span></span>
                                     <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${paymentMethod === 'vnpay' ? 'border-blue-600' : 'border-slate-300'}`}>
                                         {paymentMethod === 'vnpay' && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full animate-scale"></div>}
                                     </div>
@@ -216,7 +216,10 @@ const Checkout = () => {
                                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                                         <h4 className="font-black text-sm truncate uppercase tracking-tight text-slate-900">{item.variant.product.name}</h4>
                                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Size: {item.variant.size} | SL: {item.quantity}</p>
-                                        <p className="font-black text-sm text-indigo-600 mt-1">{formatPrice(item.variant.price * item.quantity)}</p>
+                                        <p className="font-black text-sm text-indigo-600 mt-1">
+                                            {formatPrice(item.variant.price * item.quantity)}
+                                            {item.variant.discountPercent > 0 && <span className="ml-2 text-xs text-red-600">-{item.variant.discountPercent}%</span>}
+                                        </p>
                                     </div>
                                 </div>
                             ))}

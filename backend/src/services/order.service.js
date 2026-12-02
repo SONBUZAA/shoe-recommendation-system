@@ -1,8 +1,10 @@
-const { Order, OrderItem, Cart, CartItem, ProductVariant, User, Product, sequelize } = require('../models');
+const { Order, OrderItem, Cart, CartItem, ProductVariant, User, Role, Product, UserBehavior, sequelize } = require('../models');
 const { Op, fn, col } = require('sequelize');
 const moment = require('moment');
 const crypto = require('crypto');
 const queryString = require('qs');
+const getVnpayConfig = require('../config/vnpay');
+const { activeCampaign, priceFor } = require('./promotion.service');
 
 // Hàm hỗ trợ sắp xếp và encode theo đúng chuẩn mẫu VNPAY
 function sortObject(obj) {
@@ -39,7 +41,9 @@ class OrderService {
 
             // 3. Các thông số khác
             const totalOrders = await Order.count();
-            const totalCustomers = await User.count({ where: { role_id: 2 } });
+            const totalCustomers = await User.count({
+                include: [{ model: Role, as: 'role', where: { code: 'user' } }]
+            });
 
             const recentOrders = await Order.findAll({
                 limit: 5,
@@ -133,7 +137,7 @@ class OrderService {
     // TẠO ĐƠN HÀNG COD
     // ==========================================
     static async createOrderCOD(userId, shippingInfo) {
-        const { customer_name, phone_number, address } = shippingInfo;
+        const { customer_name, phone_number, address, note } = shippingInfo;
         const t = await sequelize.transaction();
 
         try {
@@ -142,22 +146,25 @@ class OrderService {
                 include: [{
                     model: CartItem,
                     as: 'items',
-                    include: [{ model: ProductVariant, as: 'variant' }]
+                    include: [{ model: ProductVariant, as: 'variant', include: [{ model: Product, as: 'product', attributes: ['slug', 'brand'] }] }]
                 }],
-                transaction: t
+                transaction: t,
+                lock: t.LOCK.UPDATE
             });
 
             if (!cart || !cart.items || cart.items.length === 0) {
                 throw new Error('Giỏ hàng đang trống');
             }
 
+            const campaign = activeCampaign();
+            const unitPrice = (item) => priceFor(item.variant.product, item.variant.price, campaign).price;
             let totalAmount = 0;
             for (const item of cart.items) {
                 if (!item.variant) throw new Error('Một số sản phẩm không còn tồn tại');
                 if (item.variant.stock < item.quantity) {
                     throw new Error(`Sản phẩm size ${item.variant.size} không đủ hàng`);
                 }
-                totalAmount += parseFloat(item.variant.price) * item.quantity;
+                totalAmount += unitPrice(item) * item.quantity;
             }
 
             const order = await Order.create({
@@ -166,6 +173,7 @@ class OrderService {
                 customer_name,
                 phone_number,
                 address,
+                note,
                 payment_method: 'COD',
                 status: 'pending'
             }, { transaction: t });
@@ -175,11 +183,16 @@ class OrderService {
                     order_id: order.id,
                     variant_id: item.variant_id,
                     quantity: item.quantity,
-                    price: item.variant.price
+                    price: unitPrice(item)
                 }, { transaction: t });
 
                 await item.variant.decrement('stock', { by: item.quantity, transaction: t });
             }
+
+            await UserBehavior.bulkCreate(
+                cart.items.map((item) => ({ user_id: userId, variant_id: item.variant_id, action: 'purchase' })),
+                { transaction: t }
+            );
 
             await CartItem.destroy({ where: { cart_id: cart.id }, transaction: t });
             await t.commit();
@@ -194,7 +207,13 @@ class OrderService {
     // TẠO ĐƠN HÀNG VNPAY
     // ==========================================
     static async createOrderVNPAY(userId, shippingInfo, ipAddress) {
-        const { customer_name, phone_number, address } = shippingInfo;
+        // Kiểm tra cấu hình TRƯỚC khi tạo đơn, tránh mất giỏ hàng mà không thanh toán được
+        const vnpay = getVnpayConfig();
+        if (!vnpay) {
+            throw new Error('Thanh toán VNPAY chưa được cấu hình. Vui lòng chọn COD.');
+        }
+
+        const { customer_name, phone_number, address, note } = shippingInfo;
         const t = await sequelize.transaction();
 
         try {
@@ -203,19 +222,22 @@ class OrderService {
                 include: [{
                     model: CartItem,
                     as: 'items',
-                    include: [{ model: ProductVariant, as: 'variant' }]
+                    include: [{ model: ProductVariant, as: 'variant', include: [{ model: Product, as: 'product', attributes: ['slug', 'brand'] }] }]
                 }],
-                transaction: t
+                transaction: t,
+                lock: t.LOCK.UPDATE
             });
 
-            if (!cart || cart.items.length === 0) throw new Error('Giỏ hàng trống');
+            if (!cart || !cart.items || cart.items.length === 0) throw new Error('Giỏ hàng trống');
 
+            const campaign = activeCampaign();
+            const unitPrice = (item) => priceFor(item.variant.product, item.variant.price, campaign).price;
             let totalAmount = 0;
             for (const item of cart.items) {
                 if (item.variant.stock < item.quantity) {
                     throw new Error(`Sản phẩm ${item.variant.size} không đủ hàng`);
                 }
-                totalAmount += parseFloat(item.variant.price) * item.quantity;
+                totalAmount += unitPrice(item) * item.quantity;
             }
 
             const order = await Order.create({
@@ -224,6 +246,7 @@ class OrderService {
                 customer_name,
                 phone_number,
                 address,
+                note,
                 payment_method: 'VNPAY',
                 status: 'pending'
             }, { transaction: t });
@@ -233,7 +256,7 @@ class OrderService {
                     order_id: order.id,
                     variant_id: item.variant_id,
                     quantity: item.quantity,
-                    price: item.variant.price
+                    price: unitPrice(item)
                 }, { transaction: t });
                 await item.variant.decrement('stock', { by: item.quantity, transaction: t });
             }
@@ -244,10 +267,7 @@ class OrderService {
             // CẤU CẤU HÌNH VNPAY
             process.env.TZ = 'Asia/Ho_Chi_Minh';
             const createDate = moment().format('YYYYMMDDHHmmss');
-            const tmnCode = process.env.VNP_TMNCODE;
-            const secretKey = process.env.VNP_HASHSECRET;
-            const vnpUrl = process.env.VNP_URL;
-            const returnUrl = process.env.VNP_RETURNURL;
+            const { tmnCode, secretKey, url: vnpUrl, returnUrl } = vnpay;
 
             let vnp_Params = {
                 'vnp_Version': '2.1.0',
@@ -260,7 +280,7 @@ class OrderService {
                 'vnp_OrderType': 'other',
                 'vnp_Amount': Math.round(totalAmount * 1000 * 100),
                 'vnp_ReturnUrl': returnUrl,
-                'vnp_IpAddr': ipAddress === '::1' ? '127.0.0.1' : ipAddress,
+                'vnp_IpAddr': ipAddress === '::1' ? '127.0.0.1' : String(ipAddress).split(',')[0].replace('::ffff:', ''),
                 'vnp_CreateDate': createDate
             };
 
@@ -274,7 +294,7 @@ class OrderService {
             return { paymentUrl };
 
         } catch (error) {
-            if (t) await t.rollback();
+            if (!t.finished) await t.rollback();
             throw error;
         }
     }
@@ -288,7 +308,8 @@ class OrderService {
         delete vnp_Params['vnp_SecureHashType'];
 
         vnp_Params = sortObject(vnp_Params);
-        const secretKey = process.env.VNP_HASHSECRET;
+        const secretKey = getVnpayConfig()?.secretKey;
+        if (!secretKey) return { success: false, reason: 'VNPAY chưa được cấu hình' };
         const signData = queryString.stringify(vnp_Params, { encode: false });
         const hmac = crypto.createHmac("sha512", secretKey);
         const signed = hmac.update(Buffer.from(signData, 'utf-8')).digest("hex");
@@ -297,12 +318,33 @@ class OrderService {
         const responseCode = vnp_Params['vnp_ResponseCode'];
 
         if (secureHash === signed) {
-            if (responseCode === '00') {
-                await Order.update({ status: 'confirmed' }, { where: { id: orderId } });
-                return { success: true, orderId };
-            }
-            // Nếu thanh toán thất bại (người dùng hủy), nên hoàn lại kho (stock) nếu cần ở đây
-            return { success: false, orderId, code: responseCode };
+            // Chỉ đổi trạng thái đơn đang chờ: mở lại link cũ không làm thay đổi đơn
+            return await sequelize.transaction(async (t) => {
+                const order = await Order.findByPk(orderId, { transaction: t, lock: t.LOCK.UPDATE });
+                if (!order || order.payment_method !== 'VNPAY') return { success: false, orderId };
+
+                if (responseCode === '00') {
+                    if (order.status === 'pending') {
+                        await order.update({ status: 'confirmed' }, { transaction: t });
+                        const bought = await OrderItem.findAll({ where: { order_id: order.id }, transaction: t });
+                        await UserBehavior.bulkCreate(
+                            bought.map((item) => ({ user_id: order.user_id, variant_id: item.variant_id, action: 'purchase' })),
+                            { transaction: t }
+                        );
+                    }
+                    return { success: order.status !== 'cancelled', orderId };
+                }
+
+                // Thanh toán thất bại hoặc bị huỷ: huỷ đơn và hoàn lại kho
+                if (order.status === 'pending') {
+                    const items = await OrderItem.findAll({ where: { order_id: order.id }, transaction: t });
+                    for (const item of items) {
+                        await ProductVariant.increment('stock', { by: item.quantity, where: { id: item.variant_id }, transaction: t });
+                    }
+                    await order.update({ status: 'cancelled' }, { transaction: t });
+                }
+                return { success: false, orderId, code: responseCode };
+            });
         } else {
             return { success: false, reason: "Invalid Signature" };
         }

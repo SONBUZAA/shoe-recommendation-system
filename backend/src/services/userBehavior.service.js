@@ -1,5 +1,6 @@
 const { UserBehavior, ProductVariant, Product } = require('../models');
 const { fn, col, Op } = require('sequelize');
+const { priceFor } = require('./promotion.service');
 
 class UserBehaviorService {
     // 1. Lưu hành động (Đảm bảo userId lấy từ localStorage gửi lên)
@@ -32,7 +33,7 @@ class UserBehaviorService {
         if (userIds.length === 0) return [];
 
         // Bước B: Tìm các variant KHÁC mà tập User trên đã từng tương tác
-        return await UserBehavior.findAll({
+        const rows = await UserBehavior.findAll({
             where: {
                 user_id: { [Op.in]: userIds },
                 variant_id: { [Op.ne]: variantId }, // Loại bỏ chính sản phẩm đang xem
@@ -48,13 +49,19 @@ class UserBehaviorService {
                 include: [{
                     model: Product,
                     as: 'product', // Khớp với Alias config('product_id', 'product')
-                    attributes: ['name', 'image', 'slug']
+                    attributes: ['name', 'image', 'slug', 'brand']
                 }]
             }],
             // Group by để tính điểm score chính xác
             group: ['variant_id', 'variant.id', 'variant.product.id'],
             order: [[fn('COUNT', col('UserBehavior.id')), 'DESC']],
             limit: 4 // Lấy 4 sản phẩm liên quan nhất
+        });
+
+        return rows.map((row) => {
+            const data = row.toJSON();
+            if (data.variant) Object.assign(data.variant, priceFor(data.variant.product, data.variant.price));
+            return data;
         });
     }
 }

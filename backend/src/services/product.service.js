@@ -3,12 +3,14 @@ const ProductVariant = require('../models/product_variant.model');
 const { Op } = require('sequelize');
 const path = require('path');
 const fs = require('fs')
+const { priceFor, priceRange } = require('./promotion.service');
 
 class ProductService {
     static async getAllProductsHome(options = {}) {
-        const { offset, limit, search } = options;
+        const { offset, limit, search, brand } = options;
 
         const whereClause = {};
+        if (brand) whereClause.brand = brand;
         if (search) {
             whereClause.name = { [Op.like]: `%${search}%` };
         }
@@ -38,13 +40,13 @@ class ProductService {
             return {
                 id: p.id,
                 name: p.name,
+                brand: p.brand,
                 description: p.description,
                 image: p.image,
                 slug: p.slug,
                 createdAt: p.createdAt,
                 // Tính toán thông tin hiển thị
-                minPrice: prices.length > 0 ? Math.min(...prices) : 0,
-                maxPrice: prices.length > 0 ? Math.max(...prices) : 0,
+                ...priceRange(p, prices),
                 totalStock: p.variants.reduce((sum, v) => sum + v.stock, 0),
                 // Lấy danh sách màu sắc duy nhất hiện có
                 colors: [...new Set(p.variants.map(v => v.color))]
@@ -55,6 +57,20 @@ class ProductService {
             count: result.count,
             rows: processedProducts
         };
+    }
+
+    static async getBrands() {
+        const products = await Product.findAll({ attributes: ['brand', 'image'], order: [['id', 'ASC']], raw: true });
+        const brands = new Map();
+        for (const { brand, image } of products) {
+            if (!brand) continue;
+            const entry = brands.get(brand) || { name: brand, count: 0, image };
+            entry.count += 1;
+            // Ưu tiên ảnh chụp thật làm ảnh đại diện hãng
+            if (entry.image?.endsWith('.svg') && image && !image.endsWith('.svg')) entry.image = image;
+            brands.set(brand, entry);
+        }
+        return [...brands.values()];
     }
 
     static async getProductBySlug(slug) {
@@ -68,7 +84,9 @@ class ProductService {
         });
 
         if (!product) throw new Error('Không tìm thấy sản phẩm');
-        return product;
+        const data = product.toJSON();
+        data.variants = data.variants.map((v) => ({ ...v, ...priceFor(data, v.price) }));
+        return data;
     }
 
     static async getAllProduct(options = {}) {

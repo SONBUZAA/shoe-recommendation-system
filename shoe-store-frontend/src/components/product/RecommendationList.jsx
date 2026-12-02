@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
+import { imageUrl } from '../../utils/imageUrl';
+import PriceTag from './PriceTag';
+import { API_URL } from '../../config/api';
 
 const RecommendationList = ({ currentVariantId }) => {
     const [recommendations, setRecommendations] = useState([]);
@@ -13,7 +16,7 @@ const RecommendationList = ({ currentVariantId }) => {
             try {
                 setLoading(true);
                 // Gọi API lấy gợi ý
-                const res = await axios.get(`http://localhost:5000/api/behavior/recommendations/${currentVariantId}`);
+                const res = await axios.get(`${API_URL}/behavior/recommendations/${currentVariantId}`);
                 setRecommendations(res.data.data);
             } catch (err) {
                 console.error("Lỗi API Recommendation:", err.message);
@@ -37,9 +40,7 @@ const RecommendationList = ({ currentVariantId }) => {
 
                     // Xử lý logic ảnh: ưu tiên ảnh từ variant hoặc ảnh chính của product
                     const rawImg = prod?.image;
-                    const imgUrl = rawImg
-                        ? (rawImg.startsWith('http') ? rawImg : `http://localhost:5000/${rawImg}`)
-                        : 'https://via.placeholder.com/300';
+                    const imgUrl = imageUrl(rawImg) || 'https://via.placeholder.com/300';
 
                     return (
                         <Link
@@ -51,13 +52,14 @@ const RecommendationList = ({ currentVariantId }) => {
                                 <img
                                     src={imgUrl}
                                     alt={prod?.name}
+                                    loading="lazy"
                                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                                 />
                             </div>
                             <h3 className="font-bold text-gray-900 line-clamp-1">{prod?.name}</h3>
-                            <p className="text-blue-600 font-black mt-1">
-                                {((variant?.price || 0) * 1000).toLocaleString('vi-VN')} ₫
-                            </p>
+                            <div className="mt-1">
+                                <PriceTag price={variant?.price} original={variant?.originalPrice} percent={variant?.discountPercent} className="text-blue-600 font-black" />
+                            </div>
                             <div className="mt-2 text-[10px] text-gray-300 uppercase font-bold tracking-widest">
                                 Gợi ý dựa trên sở thích
                             </div>

@@ -9,6 +9,7 @@ const authRoutes = require('./auth.routes');
 const cartRouter = require('./cart.routes');
 const orderRouter = require('./order.routes');
 const behaviorRouter = require("./behavior.routes");
+const promotionRouter = require('./promotion.routes');
 
 router.use('/roles', roleRoutes);
 router.use('/users', userRoutes);
@@ -18,5 +19,6 @@ router.use('/auth', authRoutes);
 router.use('/cart', cartRouter);
 router.use('/orders', orderRouter);
 router.use('/behavior', behaviorRouter);
+router.use('/promotions', promotionRouter);
 
 module.exports = router;

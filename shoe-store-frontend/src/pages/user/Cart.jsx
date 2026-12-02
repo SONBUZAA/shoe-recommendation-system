@@ -5,6 +5,7 @@ import axios from 'axios';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, CreditCard } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { useCart } from '../../context/CartContext';
+import { API_URL, SERVER_URL } from '../../config/api';
 
 const Cart = () => {
     const { updateCartCount } = useCart();
@@ -12,8 +13,7 @@ const Cart = () => {
     const [loading, setLoading] = useState(true);
 
     // Sử dụng biến môi trường từ .env
-    const API_URL = import.meta.env.VITE_API_URL;
-    const BASE_URL = API_URL.replace('/api', ''); // Lấy URL gốc (http://localhost:5000) để hiện ảnh
+    const BASE_URL = SERVER_URL; // Lấy URL gốc (http://localhost:5000) để hiện ảnh
     const token = localStorage.getItem('token');
 
     // 1. Lấy dữ liệu giỏ hàng
@@ -198,6 +198,9 @@ const Cart = () => {
                                     <div className="text-right">
                                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Thành tiền</p>
                                         <p className="font-black text-2xl text-indigo-600 tracking-tighter">{formatPrice(item.variant?.price * item.quantity)}</p>
+                                        {item.variant?.discountPercent > 0 && (
+                                            <p className="text-xs text-slate-400"><s>{formatPrice(item.variant.originalPrice * item.quantity)}</s> <span className="text-red-600 font-bold">-{item.variant.discountPercent}%</span></p>
+                                        )}
                                     </div>
                                 </div>
                             </div>
