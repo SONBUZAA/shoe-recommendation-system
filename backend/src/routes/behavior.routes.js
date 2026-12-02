@@ -8,6 +8,7 @@ const authMiddleware = require('../middlewares/auth.middleware');
 router.post('/track', behaviorController.track);
 
 // 2. Lấy gợi ý cho trang chi tiết sản phẩm (Public API)
+router.get('/for-you', behaviorController.forYou);
 router.get('/recommendations/:variantId', behaviorController.getRecommendedProducts);
 
 module.exports = router;

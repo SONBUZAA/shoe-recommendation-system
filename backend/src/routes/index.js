@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
 
-const roleRoutes = require('./role.route');
-const userRoutes = require('./user.route');
-const productRoutes = require('./product.route');
-const variant = require('./product_variant.route');
+const roleRoutes = require('./role.routes');
+const userRoutes = require('./user.routes');
+const productRoutes = require('./product.routes');
+const variant = require('./product_variant.routes');
 const authRoutes = require('./auth.routes');
-const cartRouter = require('./cart.route');
+const cartRouter = require('./cart.routes');
 const orderRouter = require('./order.routes');
-const behaviorRouter = require("./behavior.route");
+const behaviorRouter = require("./behavior.routes");
 
 router.use('/roles', roleRoutes);
 router.use('/users', userRoutes);
