@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { API_URL } from '../config/api';
 
 // Tạo một bản instance của axios
 const axiosClient = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+    baseURL: API_URL,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -36,7 +37,7 @@ axiosClient.interceptors.response.use(
     },
     (error) => {
         // Kiểm tra lỗi 401
-        if (error.response && error.response.status === 401) {
+        if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
             console.error("Token hết hạn hoặc không hợp lệ. Đang đăng xuất...");
 
             // 1. Xóa sạch dấu vết trong LocalStorage
@@ -45,7 +46,7 @@ axiosClient.interceptors.response.use(
 
             // 2. Ép trình duyệt chuyển hướng về trang Auth/Login
             // Dùng window.location để đảm bảo app được reload hoàn toàn trạng thái sạch
-            window.location.href = '/auth';
+            window.location.href = window.location.pathname.startsWith('/admin') ? '/admin/login' : '/auth/login';
         }
 
         return Promise.reject(error);

@@ -5,8 +5,8 @@ import { Plus, ShieldCheck, RefreshCw, LayoutGrid, List, X, Calendar, Fingerprin
 import toast, { Toaster } from 'react-hot-toast';
 import RoleList from './RoleList';
 import RoleForm from './RoleForm';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const RolePage = () => {
     const [roles, setRoles] = useState([]);

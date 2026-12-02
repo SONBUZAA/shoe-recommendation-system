@@ -3,10 +3,11 @@ import axios from 'axios';
 import { Package, Plus, RefreshCw, LayoutGrid, List, X, Tag, DollarSign, Box, Calendar, Clock, Info } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import ProductList from './ProductList'; // Bạn nhớ tạo component này tương tự UserList
-import Pagination from '../../../components/Pagination';
+import Pagination from '../../../components/common/Pagination';
 import ProductForm from './ProductForm';
+import { imageUrl } from '../../../utils/imageUrl';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const ProductPage = () => {
     // --- STATES DỮ LIỆU ---
@@ -140,7 +141,7 @@ const ProductPage = () => {
                         {/* Product Image Header */}
                         <div className="h-64 bg-gray-100 relative">
                             {selectedProductDetail.image ? (
-                                <img src={`http://localhost:5000/${selectedProductDetail.image}`} alt="Product" className="w-full h-full object-cover" />
+                                <img src={imageUrl(selectedProductDetail.image)} alt="Product" className="w-full h-full object-cover" />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center"><Package size={60} className="text-gray-200" /></div>
                             )}
@@ -195,7 +196,7 @@ const ProductPage = () => {
                                 <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-1">Định danh sản phẩm (Slug)</span>
                                 <div className="bg-gray-50 p-4 rounded-2xl border border-dashed border-gray-200">
                                     <p className="text-xs font-mono font-bold text-gray-500 break-all leading-relaxed">
-                                        {window.location.origin}/products/{selectedProductDetail.slug}
+                                        {window.location.origin}/product/{selectedProductDetail.slug}
                                     </p>
                                 </div>
                             </div>

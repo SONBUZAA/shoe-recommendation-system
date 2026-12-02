@@ -15,7 +15,9 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
     // 2. Nếu chưa đăng nhập -> Đẩy về trang Login
     if (!token || !user) {
-        return <Navigate to="/auth" state={{ from: location }} replace />;
+        // Khu quản trị có trang đăng nhập riêng
+        const loginPath = allowedRoles?.includes('admin') ? '/admin/login' : '/auth/login';
+        return <Navigate to={loginPath} state={{ from: location }} replace />;
     }
 
     // 3. Nếu có yêu cầu về quyền (Roles) nhưng user không đủ quyền

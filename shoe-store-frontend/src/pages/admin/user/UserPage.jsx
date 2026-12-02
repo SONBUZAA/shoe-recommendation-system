@@ -3,10 +3,11 @@ import axios from 'axios';
 import { Users, Plus, RefreshCw, LayoutGrid, List, Calendar, Clock, X, ShieldCheck, Mail, Phone, User } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import UserList from './UserList';
-import Pagination from '../../../components/Pagination';
+import Pagination from '../../../components/common/Pagination';
 import UserForm from './UserForm';
+import { imageUrl } from '../../../utils/imageUrl';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const UserPage = () => {
     // --- STATES DỮ LIỆU ---
@@ -173,7 +174,7 @@ const UserPage = () => {
                             <div className="w-24 h-24 bg-white p-1 rounded-4xl shadow-2xl mx-auto mb-4">
                                 <div className="w-full h-full bg-blue-50 rounded-[1.8rem] flex items-center justify-center overflow-hidden">
                                     {selectedUserDetail.image ? (
-                                        <img src={`http://localhost:5000/${selectedUserDetail.image}`} alt="Avatar" className="w-full h-full object-cover" />
+                                        <img src={imageUrl(selectedUserDetail.image)} alt="Avatar" className="w-full h-full object-cover" />
                                     ) : (
                                         <User size={40} className="text-blue-300" />
                                     )}

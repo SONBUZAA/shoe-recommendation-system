@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Bell, Search, User } from 'lucide-react';
+import { imageUrl } from '../../../utils/imageUrl';
 
 const AdminHeader = () => {
     // 1. Lấy thông tin user từ localStorage
@@ -58,7 +59,7 @@ const AdminHeader = () => {
                     <div className="w-10 h-10 bg-linear-to-tr from-blue-600 to-indigo-500 rounded-xl flex items-center justify-center text-white shadow-md shadow-blue-100 overflow-hidden border border-blue-100">
                         {user?.image ? (
                             <img
-                                src={`http://localhost:5000/${user.image}`}
+                                src={imageUrl(user.image)}
                                 alt="Profile"
                                 className="w-full h-full object-cover"
                                 // Nếu link ảnh die, render lại chữ viết tắt

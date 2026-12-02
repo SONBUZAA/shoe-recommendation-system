@@ -1,6 +1,7 @@
 import React from 'react';
 import { User, Mail, Phone, ShieldCheck } from 'lucide-react';
 import AdminListItem from '../../../components/layouts/admin/AdminListItem';
+import { imageUrl } from '../../../utils/imageUrl';
 
 // 1. COMPONENT SKELETON (HIỆU ỨNG TẢI DỮ LIỆU)
 const UserSkeleton = ({ viewMode }) => (
@@ -160,7 +161,7 @@ const UserList = ({
                                     <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-blue-600 to-indigo-500 p-0.5 shadow-lg shadow-blue-100 shrink-0">
                                         <div className="w-full h-full bg-white rounded-[0.85rem] overflow-hidden flex items-center justify-center text-blue-200">
                                             {user.image ? (
-                                                <img src={`http://localhost:5000/${user.image}`} className="w-full h-full object-cover" alt="" />
+                                                <img src={imageUrl(user.image)} className="w-full h-full object-cover" alt="" />
                                             ) : (
                                                 <User size={24} />
                                             )}

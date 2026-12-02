@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { X, Save, Box, Ruler, Palette, DollarSign, Database } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const VariantForm = ({ initialData, onClose, onSuccess }) => {
     const [products, setProducts] = useState([]);

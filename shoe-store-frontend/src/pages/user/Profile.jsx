@@ -2,11 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { User, Mail, Camera, Lock, Save, Edit3, ShieldCheck, KeyRound, Phone } from 'lucide-react';
 import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast'; // Sử dụng toast thay cho alert để chuyên nghiệp hơn
+import { API_URL, SERVER_URL } from '../../config/api';
 
 const ProfilePage = () => {
     // Biến môi trường
-    const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-    const BASE_URL = API_URL.replace('/api', '');
+    const BASE_URL = SERVER_URL;
 
     const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')) || {});
     const [isEditing, setIsEditing] = useState(false);

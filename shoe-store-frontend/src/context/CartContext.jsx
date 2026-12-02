@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config/api';
 
 const CartContext = createContext();
 
@@ -16,7 +17,7 @@ export const CartProvider = ({ children }) => {
         }
 
         try {
-            const response = await axios.get('http://localhost:5000/api/cart/', {
+            const response = await axios.get(`${API_URL}/cart/`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 

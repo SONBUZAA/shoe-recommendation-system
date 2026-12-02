@@ -4,9 +4,9 @@ import { Layers, Plus, RefreshCw, LayoutGrid, List } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import VariantList from './VariantList';
 import VariantForm from './VariantForm';
-import Pagination from '../../../components/Pagination';
+import Pagination from '../../../components/common/Pagination';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const VariantPage = () => {
     const [variants, setVariants] = useState([]);

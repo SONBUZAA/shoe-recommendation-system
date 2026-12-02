@@ -3,11 +3,11 @@ import axios from 'axios';
 import { Package, RefreshCw, LayoutGrid, List, X, Calendar, Clock, ShoppingBag, MapPin, Phone, User } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import OrderList from './OrderList';
-import Pagination from '../../../components/Pagination';
+import Pagination from '../../../components/common/Pagination';
 import OrderForm from './OrderForm';
 import OrderDetail from './OrderDetail';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const OrderPage = () => {
     // --- STATES DỮ LIỆU ---

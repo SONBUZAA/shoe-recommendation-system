@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Package, Clock, CheckCircle2, XCircle, ChevronRight, ShoppingBag, Truck, CreditCard } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { API_URL, SERVER_URL } from '../../config/api';
 
 const MyOrders = () => {
     const [orders, setOrders] = useState([]);
@@ -10,8 +11,7 @@ const MyOrders = () => {
     const [expandedOrder, setExpandedOrder] = useState(null);
     
     // Sử dụng biến môi trường
-    const API_URL = import.meta.env.VITE_API_URL;
-    const BASE_URL = API_URL.replace('/api', '');
+    const BASE_URL = SERVER_URL;
     const token = localStorage.getItem('token');
 
     useEffect(() => {
@@ -113,7 +113,7 @@ const MyOrders = () => {
                                             <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Thanh toán</p>
                                             <div className="flex items-center gap-1.5">
                                                 <CreditCard size={12} className="text-slate-400" />
-                                                <p className="text-[10px] font-black uppercase text-slate-900">{order.payment_method === 'cod' ? 'Khi nhận hàng' : 'VNPAY Online'}</p>
+                                                <p className="text-[10px] font-black uppercase text-slate-900">{order.payment_method === 'COD' ? 'Khi nhận hàng' : 'VNPAY Online'}</p>
                                             </div>
                                         </div>
                                         <div>

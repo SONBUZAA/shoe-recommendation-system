@@ -1,5 +1,6 @@
 import React from 'react';
 import AdminListItem from '../../../components/layouts/admin/AdminListItem';
+import { imageUrl } from '../../../utils/imageUrl';
 
 const Skeleton = ({ viewMode }) => (
     <>
@@ -123,7 +124,7 @@ const ProductList = ({
                                 </div>
                                 <div className="aspect-square rounded-2rem overflow-hidden bg-gray-50 border border-gray-100">
                                     <img 
-                                        src={`http://localhost:5000/${product.image}`} 
+                                        src={imageUrl(product.image)} 
                                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
                                         alt={product.name}
                                         onError={(e) => { e.target.src = 'https://placehold.co/400x400?text=No+Image'; }}

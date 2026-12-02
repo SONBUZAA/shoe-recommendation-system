@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import { X, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const OrderForm = ({ initialData, onClose, onSuccess }) => {
     const [status, setStatus] = useState(initialData?.status || 'pending');

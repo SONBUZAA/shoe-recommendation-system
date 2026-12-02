@@ -3,8 +3,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { X, Save, Phone, Mail, User, Lock, Camera, Shield, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { imageUrl } from '../../../utils/imageUrl';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const UserForm = ({ initialData, onClose, onSuccess }) => {
     const fileInputRef = useRef(null);
@@ -40,7 +41,7 @@ const UserForm = ({ initialData, onClose, onSuccess }) => {
                 password: '',
                 image: null
             });
-            if (initialData.image) setPreview(initialData.image);
+            if (initialData.image) setPreview(imageUrl(initialData.image));
         }
     }, [initialData]);
 
