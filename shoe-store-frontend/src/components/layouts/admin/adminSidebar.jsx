@@ -1,4 +1,5 @@
 /* eslint-disable no-unused-vars */
+import Logo from '../../common/Logo';
 import React, { useState, useEffect } from 'react';
 import {
     LayoutDashboard, ShoppingCart, Package, Users, LogOut,
@@ -75,7 +76,7 @@ const AdminSidebar = () => {
         if (window.confirm("Bạn có chắc chắn muốn đăng xuất?")) {
             localStorage.removeItem('token');
             localStorage.removeItem('user');
-            navigate('/auth/login');
+            navigate('/admin/login');
         }
     };
 
@@ -84,9 +85,9 @@ const AdminSidebar = () => {
             <div className="p-6">
                 <Link to="/admin" className="block group">
                     <div className="bg-blue-600/10 p-3 rounded-2xl border border-blue-600/20 group-hover:bg-blue-600/20 group-hover:border-blue-600/30 transition-all duration-300">
-                        <h2 className="text-blue-500 font-black text-xl text-center tracking-tighter group-hover:scale-105 transition-transform">
-                            SHOE ADMIN
-                        </h2>
+                        <div className="flex justify-center">
+                            <Logo tone="light" size="w-9 h-9" textClass="text-base" suffix="Admin" />
+                        </div>
                     </div>
                 </Link>
             </div>

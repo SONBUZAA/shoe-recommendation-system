@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>LIU TIU DIU</title>
+  <rect width="64" height="64" rx="16" fill="#12392d"/>
+  <g transform="rotate(-9 32 34)">
+    <!-- vệt tốc độ -->
+    <g stroke="#ff8a4c" stroke-width="2.6" stroke-linecap="round">
+      <path d="M5 28h7"/>
+      <path d="M3 35h7"/>
+      <path d="M6 42h4"/>
+    </g>
+    <!-- thân giày -->
+    <path fill="#fff8ec" d="M13 44V26c0-3.500 3.600-5 5.800-2.600 2.800 3.100 7.600 3.400 10.600.4l2.600-2.600c1.300-1.300 3.300-1.200 4.500.2l7.300 8.600c1.200 1.400 2.800 2.300 4.600 2.700C55 34.200 59 37.500 59 42v2z"/>
+    <!-- dây giày -->
+    <path stroke="#12392d" stroke-width="2" stroke-linecap="round" d="M34.500 26.500l-4 3.500M38.800 31l-4 3.500"/>
+    <!-- tia sét -->
+    <path fill="#ffc93c" d="M17 40.500l12.500-9-2 5.800h8.700L23 45.500l2.400-5z"/>
+    <!-- đế -->
+    <path fill="#ff6b35" d="M12 45h48v1.500c0 3.600-2.900 6-6.500 6H17c-3 0-5-2.200-5-5z"/>
+    <path stroke="#12392d" stroke-width="1.6" stroke-linecap="round" d="M21 52v-3M29 52v-3M37 52v-3M45 52v-3"/>
+  </g>
+</svg>

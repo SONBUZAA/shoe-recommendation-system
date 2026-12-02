@@ -1,17 +1,21 @@
 /* eslint-disable no-unused-vars */
+import Logo from '../../common/Logo';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
     ShoppingBag, User, Search, Menu, Settings,
-    LogOut, Package, UserCircle, X, Home, ChevronRight, ClipboardList
+    LogOut, Package, UserCircle, X, Home, ChevronRight, ClipboardList, Heart
 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../../../context/CartContext';
+import { useWishlist } from '../../../utils/wishlist';
+import { imageUrl } from '../../../utils/imageUrl';
 
 const UserHeader = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { cartCount, updateCartCount } = useCart();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const { items: wishlist } = useWishlist();
 
     useEffect(() => {
         updateCartCount();
@@ -44,31 +48,40 @@ const UserHeader = () => {
 
     return (
         <>
-            <header className="bg-white border-b sticky top-0 z-50">
-                <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div className="bg-blue-900 text-blue-50 text-center text-xs font-medium py-2 px-4">
+                Miễn phí giao hàng cho đơn từ 2 triệu · Đổi size trong 7 ngày
+            </div>
+            <header className="bg-slate-50/90 backdrop-blur border-b border-slate-200 sticky top-0 z-50">
+                <div className="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
                     <button onClick={() => setIsMenuOpen(true)} className="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-full">
                         <Menu size={24} />
                     </button>
 
                     <Link to="/" className="flex items-center gap-2">
-                        <div className="bg-blue-600 p-1.5 rounded-lg text-white">
-                            <ShoppingBag size={20} />
-                        </div>
-                        <span className="text-xl font-black tracking-tighter text-gray-900 uppercase italic">
-                            SHOE<span className="text-blue-600">.</span>STORE
-                        </span>
+                        <Logo size="w-9 h-9 md:w-10 md:h-10" textClass="text-lg md:text-2xl" />
                     </Link>
 
-                    <nav className="hidden md:flex items-center gap-8 text-sm font-bold uppercase tracking-widest text-gray-500">
-                        <Link to="/" className="hover:text-blue-600 transition-colors">Trang chủ</Link>
-                        <Link to="/products" className="hover:text-blue-600 transition-colors">Sản phẩm</Link>
-                        <Link to="/collections" className="hover:text-blue-600 transition-colors">Bộ sưu tập</Link>
+                    <nav className="hidden md:flex items-center gap-1 text-sm font-semibold bg-white border border-slate-200 rounded-full p-1">
+                        {[['/', 'Trang chủ'], ['/products', 'Sản phẩm'], ['/collections', 'Bộ sưu tập']].map(([to, label]) => (
+                            <Link key={to} to={to} className={`px-5 py-2 rounded-full transition-colors ${location.pathname === to ? 'bg-blue-800 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+                                {label}
+                            </Link>
+                        ))}
                     </nav>
 
                     <div className="flex items-center gap-1 md:gap-3">
-                        <button className="p-2 hover:bg-gray-100 rounded-full text-gray-600">
+                        <Link to="/products" aria-label="Tìm kiếm sản phẩm" className="p-2 hover:bg-gray-100 rounded-full text-gray-600">
                             <Search size={20} />
-                        </button>
+                        </Link>
+
+                        <Link to="/wishlist" aria-label="Yêu thích" className="p-2 hover:bg-gray-100 rounded-full text-gray-600 relative">
+                            <Heart size={21} />
+                            {wishlist.length > 0 && (
+                                <span className="absolute top-1 right-1 bg-orange-500 text-white text-[9px] min-w-4 h-4 px-1 rounded-full flex items-center justify-center font-bold">
+                                    {wishlist.length}
+                                </span>
+                            )}
+                        </Link>
 
                         <Link to="/cart" className="p-2 hover:bg-gray-100 rounded-full text-gray-600 relative">
                             <ShoppingBag size={22} />
@@ -85,7 +98,7 @@ const UserHeader = () => {
                                     <button className="flex items-center gap-2 p-1 pr-3 hover:bg-gray-50 rounded-full transition-all">
                                         <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold overflow-hidden border">
                                             {user.image ? (
-                                                <img src={`http://localhost:5000/${user.image}`} alt="avatar" className="w-full h-full object-cover" />
+                                                <img src={imageUrl(user.image)} alt="avatar" className="w-full h-full object-cover" />
                                             ) : getInitials(user)}
                                         </div>
                                         <span className="text-sm font-bold text-gray-700">
