@@ -3,17 +3,21 @@ import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { X, Save, Package, DollarSign, Tag, FileText, Camera, LayoutGrid } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { imageUrl } from '../../../utils/imageUrl';
+import { BRANDS } from '../../../config/brands';
+import { API_URL } from '../../../config/api';
 
-const API_URL = import.meta.env.VITE_API_URL;
 
 const ProductForm = ({ initialData, onClose, onSuccess }) => {
     const fileInputRef = useRef(null);
     const [preview, setPreview] = useState(null);
+    const [writing, setWriting] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         price: '',
         description: '',
         category_id: '',
+        brand: '',
         stock: 0,
         image: null
     });
@@ -27,7 +31,7 @@ const ProductForm = ({ initialData, onClose, onSuccess }) => {
             });
             if (initialData.image) {
                 // Nếu là edit, hiển thị ảnh cũ từ server
-                setPreview(`http://localhost:5000/${initialData.image}`);
+                setPreview(imageUrl(initialData.image));
             }
         }
     }, [initialData]);
@@ -42,12 +46,35 @@ const ProductForm = ({ initialData, onClose, onSuccess }) => {
         }
     };
 
+    // Nội dung đang có trong ô mô tả được dùng làm ghi chú cho AI
+    const writeDescription = async () => {
+        if (!formData.name?.trim()) {
+            toast.error('Hãy nhập tên sản phẩm trước');
+            return;
+        }
+        setWriting(true);
+        try {
+            const res = await axios.post(`${API_URL}/ai/describe`, {
+                name: formData.name,
+                brand: formData.brand,
+                notes: formData.description
+            });
+            setFormData((data) => ({ ...data, description: res.data.data.description }));
+            toast.success('Đã viết xong, hãy đọc lại trước khi lưu');
+        } catch (err) {
+            toast.error(err.response?.data?.message || 'AI chưa viết được');
+        } finally {
+            setWriting(false);
+        }
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         const load = toast.loading("Đang lưu sản phẩm...");
         try {
             const data = new FormData();
             data.append('name', formData.name);
+            data.append('brand', formData.brand || '');
             data.append('price', formData.price);
             data.append('description', formData.description);
             data.append('category_id', formData.category_id);
@@ -124,11 +151,30 @@ const ProductForm = ({ initialData, onClose, onSuccess }) => {
 
             
 
+                    {/* Hãng */}
+                    <div className="space-y-1">
+                        <label className="text-[10px] font-black text-gray-400 uppercase ml-1 flex items-center gap-2">
+                            <Tag size={12} /> Hãng
+                        </label>
+                        <select
+                            required
+                            value={formData.brand || ''}
+                            onChange={e => setFormData({ ...formData, brand: e.target.value })}
+                            className="w-full px-5 py-3.5 bg-gray-50 border-none rounded-2xl focus:ring-2 ring-blue-500/20 text-sm font-bold"
+                        >
+                            <option value="" disabled>Chọn hãng...</option>
+                            {BRANDS.map((name) => <option key={name} value={name}>{name}</option>)}
+                        </select>
+                    </div>
+
                     {/* Mô tả */}
                     <div className="space-y-1">
                         <label className="text-[10px] font-black text-gray-400 uppercase ml-1 flex items-center gap-2">
                             <FileText size={12} /> Mô tả sản phẩm
                         </label>
+                        <button type="button" onClick={writeDescription} disabled={writing} className="text-xs font-bold text-blue-700 underline disabled:text-gray-400">
+                            {writing ? 'AI đang viết...' : 'AI viết mô tả (gõ ghi chú vào ô dưới nếu có)'}
+                        </button>
                         <textarea 
                             rows="3"
                             value={formData.description} 

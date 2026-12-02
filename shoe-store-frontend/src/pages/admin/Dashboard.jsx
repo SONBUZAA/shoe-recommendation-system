@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Users, Package, DollarSign, TrendingUp, MoreVertical, Loader2, ArrowUpRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import AISalesReport from '../../components/ai/AISalesReport';
+import { API_URL } from '../../config/api';
 
 // Hàm hỗ trợ định dạng trạng thái
 const getStatusDetails = (status) => {
@@ -48,7 +50,7 @@ const Dashboard = () => {
 
     const fetchDashboardData = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/orders/dashboard/stats', {
+            const res = await axios.get(`${API_URL}/orders/dashboard/stats`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
             setStats(res.data.data);
@@ -93,6 +95,8 @@ const Dashboard = () => {
                 <StatCard title="Khách hàng" value={stats?.customers} icon={<Users size={24} />} colorClass="bg-gradient-to-br from-purple-500 to-purple-700" />
                 <StatCard title="Đơn chờ duyệt" value={stats?.recentOrders?.filter(o => o.status === 'pending').length} icon={<TrendingUp size={24} />} colorClass="bg-gradient-to-br from-rose-500 to-rose-700" />
             </div>
+
+            <AISalesReport />
 
             {/* Table */}
             <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden">
