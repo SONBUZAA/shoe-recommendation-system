@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import {
     LayoutDashboard, ShoppingCart, Package, Users, LogOut,
     ChevronRight, ChevronDown, ShieldCheck, UserCircle, Layers, Box,
-    Store // Chỉ import các icon thực sự từ thư viện
+    Star, Ticket, Store // Chỉ import các icon thực sự từ thư viện
 } from 'lucide-react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 
@@ -127,6 +127,8 @@ const AdminSidebar = () => {
                     </SidebarGroup>
 
                     <SidebarItem icon={ShoppingCart} label="Đơn hàng" to="orders" />
+                    <SidebarItem icon={Star} label="Đánh giá" to="reviews" />
+                    <SidebarItem icon={Ticket} label="Mã giảm giá" to="coupons" />
                 </div>
             </nav>
 

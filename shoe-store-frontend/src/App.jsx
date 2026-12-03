@@ -20,11 +20,14 @@ const PaymentResult = lazy(() => import('./pages/user/PaymentResult'));
 const Collections = lazy(() => import('./pages/user/Collections'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard'));
 const RolePage = lazy(() => import('./pages/admin/role/RolePage'));
+const TrackOrder = lazy(() => import('./pages/user/TrackOrder'));
 const Wishlist = lazy(() => import('./pages/user/Wishlist'));
 const UserPage = lazy(() => import('./pages/admin/user/UserPage'));
 const ProductPage = lazy(() => import('./pages/admin/product/ProductPage'));
 const VariantPage = lazy(() => import('./pages/admin/product-variant/VariantPage'));
 const OrderPage = lazy(() => import('./pages/admin/order/OrderPage'));
+const ReviewPage = lazy(() => import('./pages/admin/review/ReviewPage'));
+const CouponPage = lazy(() => import('./pages/admin/coupon/CouponPage'));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 
 function App() {
@@ -41,6 +44,7 @@ function App() {
           <Route path="/payment-result" element={<PaymentResult />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/wishlist" element={<Wishlist />} />
+          <Route path="/track" element={<TrackOrder />} />
 
           {/* Trang yêu cầu đăng nhập (Role nào cũng được) */}
           <Route path='profile' element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
@@ -65,6 +69,8 @@ function App() {
           <Route path="products" element={<ProductPage />} />
           <Route path="variants" element={<VariantPage />} />
           <Route path='orders' element={<OrderPage />} />
+          <Route path="reviews" element={<ReviewPage />} />
+          <Route path="coupons" element={<CouponPage />} />
         </Route>
 
         {/* AUTH */}
