@@ -20,12 +20,12 @@ function Hero({ products }) {
     const shots = products.slice(0, 3);
     return (
         <section className="relative bg-slate-200 overflow-hidden">
-            <div className="grid grid-cols-1 md:grid-cols-3 h-[78vh] min-h-[460px] md:h-[86vh]">
+            <div className="grid grid-cols-1 md:grid-cols-3 h-[72vh] min-h-[440px] md:h-[68vh] md:max-h-[760px]">
                 {shots.length === 0
                     ? [0, 1, 2].map((i) => <div key={i} className="skeleton hidden md:block first:block" />)
                     : shots.map((p, i) => (
                         <Link key={p.id} to={`/product/${p.slug}`} aria-label={p.name} className={`relative block overflow-hidden ${i > 0 ? 'hidden md:block' : ''}`}>
-                            <img src={imageUrl(p.image)} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover" />
+                            <img src={imageUrl(p.image)} alt="" loading={i === 0 ? 'eager' : 'lazy'} className="absolute inset-0 w-full h-full object-cover object-top scale-[1.08] origin-top" />
                             <span className="absolute bottom-5 left-4 md:left-8 bg-white/90 text-black text-xs font-medium px-3 py-1.5 hidden md:block">{p.name}</span>
                         </Link>
                     ))}
@@ -46,7 +46,7 @@ function Hero({ products }) {
                 <Link to="/products" className="h-12 px-8 rounded-full bg-black text-white text-sm font-semibold uppercase tracking-wide flex items-center gap-2 hover:bg-orange-600 transition-colors">
                     Mua ngay <ArrowRight size={16} />
                 </Link>
-                <Link to="/collections" className="h-12 px-8 rounded-full border border-white bg-white/10 backdrop-blur text-white text-sm font-semibold uppercase tracking-wide flex items-center hover:bg-white hover:text-black transition-colors">
+                <Link to="/collections" className="h-12 px-8 rounded-full bg-white text-black text-sm font-semibold uppercase tracking-wide flex items-center hover:bg-black hover:text-white transition-colors">
                     Bộ sưu tập
                 </Link>
             </div>
