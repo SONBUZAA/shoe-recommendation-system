@@ -15,6 +15,7 @@ const reviewRouter = require('./review.routes');
 const adminRouter = require('./admin.routes');
 const couponRouter = require('./coupon.routes');
 const addressRouter = require('./address.routes');
+const newsletterRouter = require('./newsletter.routes');
 
 router.use('/roles', roleRoutes);
 router.use('/users', userRoutes);
@@ -30,5 +31,6 @@ router.use('/reviews', reviewRouter);
 router.use('/admin', adminRouter);
 router.use('/coupons', couponRouter);
 router.use('/addresses', addressRouter);
+router.use('/newsletter', newsletterRouter);
 
 module.exports = router;

@@ -58,6 +58,7 @@ router.delete('/coupons/:id', wrap(async (req, res) => {
 }));
 
 router.get('/export/orders.csv', wrap(async (req, res) => csv(res, 'don-hang', await Stats.ordersCsv(req.query))));
+router.get('/export/subscribers.csv', wrap(async (req, res) => csv(res, 'dang-ky-nhan-tin', await Stats.subscribersCsv())));
 router.get('/export/products.csv', wrap(async (req, res) => csv(res, 'san-pham', await Stats.productsCsv())));
 
 module.exports = router;

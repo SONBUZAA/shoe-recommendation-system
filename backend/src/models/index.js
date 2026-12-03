@@ -11,6 +11,7 @@ const UserBehavior = require('./userBehavior.model');
 const Review = require('./review.model');
 const Coupon = require('./coupon.model');
 const Address = require('./address.model');
+const Subscriber = require('./subscriber.model');
 const initRelationships = require('./initRelationships');
 
 const db = {
@@ -26,6 +27,7 @@ const db = {
     Review,
     Coupon,
     Address,
+    Subscriber,
     sequelize
 };
 

@@ -67,7 +67,7 @@ const RevenueChart = ({ series }) => {
                     <g key={s.date} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
                         <rect x={L + i * bw} y={T} width={bw} height={H - T - B} fill="transparent" />
                         <rect x={L + i * bw + bw * 0.18} y={y(s.revenue)} width={bw * 0.64} height={Math.max(H - B - y(s.revenue), s.revenue ? 2 : 0)}
-                            rx="2" fill={hover === i ? '#1d4ed8' : '#3b82f6'} />
+                            rx="2" fill={hover === i ? '#c8101a' : '#111111'} />
                         {i % step === 0 && <text x={L + i * bw + bw / 2} y={H - 8} textAnchor="middle" fontSize="10" fill="#9ca3af">{s.date.slice(8)}/{s.date.slice(5, 7)}</text>}
                     </g>
                 ))}
@@ -147,6 +147,9 @@ const Dashboard = () => {
                     </div>
                     <button onClick={() => downloadCsv('orders.csv')} className="flex items-center gap-2 px-3 py-2 text-sm font-medium bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
                         <Download size={16} /> Xuất đơn hàng
+                    </button>
+                    <button onClick={() => downloadCsv('subscribers.csv')} className="flex items-center gap-2 px-3 py-2 text-sm font-medium bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
+                        <Download size={16} /> Email đăng ký tin
                     </button>
                     <button onClick={load} aria-label="Làm mới" className="p-2.5 bg-white border border-gray-200 rounded-xl hover:bg-gray-50">
                         <RefreshCw size={16} className={loading ? 'animate-spin text-blue-600' : 'text-gray-500'} />

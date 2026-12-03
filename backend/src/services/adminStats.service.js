@@ -109,4 +109,9 @@ async function productsCsv() {
         rows.map((r) => [r.id, r.name, r.size, r.color, r.price == null ? '' : Math.round(Number(r.price) * 1000), r.stock]));
 }
 
-module.exports = { overview, listReviews, ordersCsv, productsCsv };
+async function subscribersCsv() {
+    const rows = await q('SELECT email, created_at FROM subscribers ORDER BY id DESC');
+    return toCsv(['Email', 'Ngày đăng ký'], rows.map((r) => [r.email, r.created_at]));
+}
+
+module.exports = { overview, listReviews, ordersCsv, productsCsv, subscribersCsv };
