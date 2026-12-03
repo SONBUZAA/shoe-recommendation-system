@@ -199,6 +199,9 @@ function OrderCard({ order, busy, onAct, onReview }) {
 
             {/* Chân thẻ: tổng tiền + thao tác */}
             <div className="px-5 py-4 bg-gradient-to-b from-white to-blue-50/40 border-t border-slate-100">
+                {Number(order.discount) > 0 && (
+                    <p className="text-right text-sm text-green-600 mb-1">Đã giảm {formatPrice(order.discount)} với mã <b>{order.coupon_code}</b></p>
+                )}
                 <div className="flex items-center justify-end gap-2 mb-4 text-sm">
                     <span className="text-slate-500">Thành tiền:</span>
                     <span className="text-2xl font-black text-blue-600">{formatPrice(order.total_price)}</span>
@@ -287,7 +290,7 @@ function OrderDetail({ order }) {
                     <p className="font-bold mb-1">Thanh toán & vận chuyển</p>
                     <p className="text-slate-600">{order.payment_method === 'VNPAY' ? 'VNPAY (thanh toán online)' : 'Thanh toán khi nhận hàng'}</p>
                     <p className="text-slate-500">Đặt lúc {fmtTime(order.createdAt)}</p>
-                    {order.tracking_code && <p className="text-slate-500">Mã vận đơn: <b className="text-slate-800">{order.tracking_code}</b></p>}
+                    {order.tracking_code && <p className="text-slate-500">Mã vận đơn: <Link to={`/track?code=${order.tracking_code}`} className="font-bold text-blue-600 hover:underline">{order.tracking_code}</Link></p>}
                 </div>
             </div>
         </div>

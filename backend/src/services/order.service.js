@@ -6,6 +6,7 @@ const queryString = require('qs');
 const getVnpayConfig = require('../config/vnpay');
 const { activeCampaign, priceFor } = require('./promotion.service');
 const { sendOrderEmail } = require('./orderMail.service');
+const CouponService = require('./coupon.service');
 
 // Hàm hỗ trợ sắp xếp và encode theo đúng chuẩn mẫu VNPAY
 function sortObject(obj) {
@@ -167,10 +168,13 @@ class OrderService {
                 }
                 totalAmount += unitPrice(item) * item.quantity;
             }
+            const { coupon, discount } = await CouponService.redeem(shippingInfo.coupon_code, userId, totalAmount, t);
 
             const order = await Order.create({
                 user_id: userId,
-                total_price: totalAmount,
+                total_price: totalAmount - discount,
+                coupon_code: coupon?.code || null,
+                discount,
                 customer_name,
                 phone_number,
                 address,
@@ -241,10 +245,13 @@ class OrderService {
                 }
                 totalAmount += unitPrice(item) * item.quantity;
             }
+            const { coupon, discount } = await CouponService.redeem(shippingInfo.coupon_code, userId, totalAmount, t);
 
             const order = await Order.create({
                 user_id: userId,
-                total_price: totalAmount,
+                total_price: totalAmount - discount,
+                coupon_code: coupon?.code || null,
+                discount,
                 customer_name,
                 phone_number,
                 address,
@@ -336,6 +343,7 @@ class OrderService {
             for (const item of items) {
                 await ProductVariant.increment('stock', { by: item.quantity, where: { id: item.variant_id }, transaction: t });
             }
+            await CouponService.release(order, t);
             return order.update({ status: 'cancelled' }, { transaction: t });
         });
     }
@@ -385,6 +393,7 @@ class OrderService {
                     for (const item of items) {
                         await ProductVariant.increment('stock', { by: item.quantity, where: { id: item.variant_id }, transaction: t });
                     }
+                    await CouponService.release(order, t);
                     await order.update({ status: 'cancelled' }, { transaction: t });
                 }
                 return { success: false, orderId, code: responseCode };

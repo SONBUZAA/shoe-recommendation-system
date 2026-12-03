@@ -6,6 +6,8 @@ import { MapPin, CreditCard, ChevronLeft, PackageCheck, ShieldCheck, Info } from
 import toast, { Toaster } from 'react-hot-toast';
 import { useCart } from '../../context/CartContext';
 import { API_URL, SERVER_URL } from '../../config/api';
+import CouponBox from '../../components/product/CouponBox';
+import { useAddresses } from '../../hooks/useAddresses';
 
 const Checkout = () => {
     const navigate = useNavigate();
@@ -14,6 +16,9 @@ const Checkout = () => {
     const [loading, setLoading] = useState(true);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cod');
+    const [coupon, setCoupon] = useState(null); // { code, discount }
+    const [addresses] = useAddresses();
+    const [pickedId, setPickedId] = useState(null);
     
     // Sử dụng ENV
     const BASE_URL = SERVER_URL;
@@ -61,7 +66,20 @@ const Checkout = () => {
         }
     };
 
+    const pick = (a) => {
+        setPickedId(a.id);
+        setShippingData((prev) => ({ ...prev, customer_name: a.customer_name, phone_number: a.phone_number, address: a.address }));
+    };
+
+    // Tự chọn địa chỉ mặc định khi vừa vào trang
+    useEffect(() => {
+        const def = addresses?.find((a) => a.is_default);
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        if (def) pick(def);
+    }, [addresses]);
+
     const handleInputChange = (e) => {
+        setPickedId(null);
         setShippingData({ ...shippingData, [e.target.name]: e.target.value });
     };
 
@@ -73,7 +91,7 @@ const Checkout = () => {
         try {
             if (paymentMethod === 'vnpay') {
                 const res = await axios.post(`${API_URL}/orders/checkout-vnpay`,
-                    shippingData,
+                    { ...shippingData, coupon_code: coupon?.code },
                     { headers: { Authorization: `Bearer ${token}` } }
                 );
 
@@ -85,7 +103,7 @@ const Checkout = () => {
                 }
             } else {
                 await axios.post(`${API_URL}/orders/checkout-cod`,
-                    shippingData,
+                    { ...shippingData, coupon_code: coupon?.code },
                     { headers: { Authorization: `Bearer ${token}` } }
                 );
 
@@ -101,6 +119,7 @@ const Checkout = () => {
     };
 
     const subtotal = cart?.items?.reduce((sum, item) => sum + (item.variant.price * item.quantity), 0) || 0;
+    const total = Math.max(subtotal - (coupon?.discount || 0), 0);
     const formatPrice = (price) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price * 1000);
 
     if (loading) return (
@@ -134,6 +153,17 @@ const Checkout = () => {
                             <MapPin size={22} className="text-indigo-600" />
                             <h2 className="text-xl font-black uppercase italic tracking-tight">Thông tin nhận hàng</h2>
                         </div>
+                        {addresses?.length > 0 && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {addresses.map((a) => (
+                                    <button type="button" key={a.id} onClick={() => pick(a)} aria-pressed={pickedId === a.id}
+                                        className={`text-left p-4 rounded-2xl border-2 transition-all ${pickedId === a.id ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-100 bg-slate-50 hover:border-slate-200'}`}>
+                                        <p className="font-bold text-sm text-slate-900">{a.customer_name} · {a.phone_number}{a.is_default && <span className="ml-2 text-[10px] text-green-700">Mặc định</span>}</p>
+                                        <p className="text-xs text-slate-500 mt-1 line-clamp-2">{a.address}</p>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="md:col-span-2">
                                 <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mb-2 ml-1">Họ và tên người nhận</label>
@@ -230,6 +260,13 @@ const Checkout = () => {
                                 <span className="text-[10px] font-black uppercase tracking-widest">Tạm tính</span>
                                 <span className="font-bold text-sm">{formatPrice(subtotal)}</span>
                             </div>
+                            <CouponBox applied={coupon} onChange={setCoupon} />
+                            {coupon && (
+                                <div className="flex justify-between items-center text-green-600">
+                                    <span className="text-[10px] font-black uppercase tracking-widest">Giảm giá</span>
+                                    <span className="font-bold text-sm">-{formatPrice(coupon.discount)}</span>
+                                </div>
+                            )}
                             <div className="flex justify-between items-center text-slate-500">
                                 <span className="text-[10px] font-black uppercase tracking-widest">Phí giao hàng</span>
                                 <span className="text-green-600 font-black text-[10px] uppercase tracking-widest">Miễn phí</span>
@@ -237,7 +274,7 @@ const Checkout = () => {
                             <div className="flex justify-between items-end pt-4 border-t border-dashed border-slate-200">
                                 <span className="font-black uppercase tracking-tighter text-slate-900">Tổng cộng</span>
                                 <div className="text-right">
-                                    <span className="text-3xl font-black text-indigo-600 tracking-tighter leading-none block">{formatPrice(subtotal)}</span>
+                                    <span className="text-3xl font-black text-indigo-600 tracking-tighter leading-none block">{formatPrice(total)}</span>
                                     <span className="text-[8px] font-bold text-slate-400 uppercase tracking-[0.2em]">Đã bao gồm VAT</span>
                                 </div>
                             </div>

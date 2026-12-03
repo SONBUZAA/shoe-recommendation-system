@@ -121,6 +121,7 @@ class OrderController {
                     for (const item of items) {
                         await ProductVariant.increment('stock', { by: item.quantity, where: { id: item.variant_id }, transaction: t });
                     }
+                    await require('../services/coupon.service').release(found, t);
                 }
                 return found.update({ status }, { transaction: t });
             });
