@@ -1,11 +1,10 @@
-import Logo from '../../common/Logo';
 import { Suspense, useEffect } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Home, ShoppingBag, User, Search } from 'lucide-react';
 import UserHeader from './userHeader';
+import UserFooter from './UserFooter';
 import ChatWidget from '../../ai/ChatWidget';
 import { PromoBar } from '../../promo/PromoBanner';
-import { BRAND } from '../../../config/brand';
 
 const UserLayout = () => {
     const location = useLocation();
@@ -54,22 +53,7 @@ const UserLayout = () => {
                 })}
             </nav>
 
-            {/* Footer - Chỉ hiện trên Desktop */}
-            <footer className="hidden md:block bg-blue-950 text-blue-100 py-14">
-                <div className="max-w-7xl mx-auto px-8 grid grid-cols-3 gap-8 text-sm">
-                    <div>
-                        <Logo tone="light" />
-                        <p className="mt-2 text-blue-200">{BRAND.tagline}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="font-bold text-white">Mua sắm</p>
-                        <Link to="/products" className="block hover:text-white">Tất cả sản phẩm</Link>
-                        <Link to="/collections" className="block hover:text-white">Bộ sưu tập</Link>
-                        <Link to="/my-orders" className="block hover:text-white">Đơn hàng của tôi</Link>
-                    </div>
-                    <p className="self-end text-right text-blue-300">© {new Date().getFullYear()} {BRAND.name}</p>
-                </div>
-            </footer>
+            <UserFooter />
         </div>
     );
 };
