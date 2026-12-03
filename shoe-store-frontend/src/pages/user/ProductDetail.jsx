@@ -141,11 +141,11 @@ const ProductDetail = () => {
         .sort((a, b) => a.size.localeCompare(b.size, undefined, { numeric: true }));
 
     return (
-        <div className="max-w-7xl mx-auto px-6 py-12 lg:py-20">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-8 lg:py-12">
             <Toaster position="bottom-right" reverseOrder={false} />
 
             {/* Breadcrumb - Minimalist style */}
-            <nav className="flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-400 mb-12">
+            <nav className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-widest text-slate-500 mb-8">
                 <Link to="/" className="hover:text-blue-600 transition-colors">Home</Link>
                 <ChevronRight size={10} />
                 <Link to="/products" className="hover:text-blue-600 transition-colors">Shop</Link>
@@ -153,13 +153,13 @@ const ProductDetail = () => {
                 <span className="text-slate-900 truncate">{product.name}</span>
             </nav>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-start">
                 {/* Ảnh sản phẩm - Sticky on Desktop */}
-                <div className="lg:sticky lg:top-32 aspect-square rounded-[3.5rem] overflow-hidden bg-slate-50 border border-slate-100 shadow-2xl shadow-slate-200/50 group">
+                <div className="lg:sticky lg:top-28 aspect-[4/5] overflow-hidden bg-slate-100">
                     <img
                         src={product.image?.startsWith('http') ? product.image : `${BASE_URL}/${product.image}`}
                         alt={product.name}
-                        className="w-full h-full object-cover transition-transform duration-1000 ease-out"
+                        className="w-full h-full object-cover"
                         onError={(e) => { e.target.src = 'https://placehold.co/800x800?text=Product'; }}
                     />
                 </div>
@@ -168,7 +168,7 @@ const ProductDetail = () => {
                 <div className="flex flex-col">
                     <div className="mb-10">
                         <div className="flex items-center justify-between mb-4">
-                            <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-[0.2em]">
+                            <span className="text-[11px] font-medium uppercase tracking-widest text-slate-500">
                                 {product.brand ? `${product.brand} · ` : ''}Chính hãng 100%
                             </span>
                             <WishlistButton
@@ -181,7 +181,7 @@ const ProductDetail = () => {
                                 }}
                             />
                         </div>
-                        <h1 className="text-4xl lg:text-5xl font-black text-slate-900 uppercase italic tracking-tighter leading-[0.9] mb-6">
+                        <h1 className="text-3xl lg:text-4xl font-semibold text-black uppercase tracking-tight mb-4">
                             {product.name}
                         </h1>
                         {reviewSummary?.total > 0 && (
@@ -197,11 +197,11 @@ const ProductDetail = () => {
                                 price={(currentVariant || product.variants[0])?.price}
                                 original={(currentVariant || product.variants[0])?.originalPrice}
                                 percent={(currentVariant || product.variants[0])?.discountPercent}
-                                className="text-4xl font-black text-blue-600 tracking-tighter italic"
+                                className="text-2xl font-semibold text-black"
                             />
                             {!currentVariant && (
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest animate-bounce">
-                                    ← Chọn size để cập nhật giá
+                                <span className="text-xs text-slate-500">
+                                    Chọn size để cập nhật giá
                                 </span>
                             )}
                         </div>
@@ -210,7 +210,7 @@ const ProductDetail = () => {
                     {/* Chọn Màu */}
                     <div className="mb-8">
                         <div className="flex justify-between items-center mb-4">
-                            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Màu sắc: <span className="text-slate-900 ml-2">{colorName(selectedColor)}</span></p>
+                            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Màu sắc: <span className="text-black ml-2">{colorName(selectedColor)}</span></p>
                         </div>
                         <div className="flex flex-wrap gap-4">
                             {colors.map(color => (
@@ -219,9 +219,9 @@ const ProductDetail = () => {
                                     aria-label={colorName(color)}
                                     title={colorName(color)}
                                     onClick={() => { setSelectedColor(color); setSelectedSize(null); }}
-                                    className={`w-12 h-12 rounded-2xl border-2 transition-all p-1 group ${selectedColor === color ? 'border-slate-900 scale-110 shadow-xl' : 'border-transparent hover:border-slate-200'}`}
+                                    className={`w-11 h-11 rounded-full border p-1 transition-colors ${selectedColor === color ? 'border-black' : 'border-slate-200 hover:border-slate-500'}`}
                                 >
-                                    <div className="w-full h-full rounded-xl border border-slate-100 shadow-inner" style={{ backgroundColor: color }} />
+                                    <div className="w-full h-full rounded-full border border-slate-200" style={{ backgroundColor: color }} />
                                 </button>
                             ))}
                         </div>
@@ -230,7 +230,7 @@ const ProductDetail = () => {
                     {/* Chọn Size */}
                     <div className="mb-10">
                         <div className="flex justify-between items-center mb-4">
-                            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Kích cỡ US/EU</p>
+                            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500">Kích cỡ US/EU</p>
                         </div>
                         <SizeAdvisor
                             availableSizes={sizesForColor.filter((s) => s.stock > 0).map((s) => s.size)}
@@ -242,9 +242,9 @@ const ProductDetail = () => {
                                     key={size}
                                     disabled={stock === 0}
                                     onClick={() => setSelectedSize(size)}
-                                    className={`h-14 rounded-2xl text-xs font-black transition-all border-2 flex flex-col items-center justify-center
-                                        ${stock === 0 ? 'bg-slate-50 border-slate-50 text-slate-300 cursor-not-allowed grayscale' :
-                                            selectedSize === size ? 'bg-slate-900 border-slate-900 text-white shadow-2xl shadow-slate-400' : 'bg-white border-slate-100 text-slate-800 hover:border-slate-900'}`}
+                                    className={`h-12 text-sm font-medium transition-colors border flex flex-col items-center justify-center
+                                        ${stock === 0 ? 'bg-slate-50 border-slate-200 text-slate-300 line-through cursor-not-allowed' :
+                                            selectedSize === size ? 'bg-black border-black text-white' : 'bg-white border-slate-300 text-black hover:border-black'}`}
                                 >
                                     {size}
                                     {stock < 5 && stock > 0 && <span className="text-[8px] font-normal opacity-70">Sắp hết</span>}
@@ -255,17 +255,17 @@ const ProductDetail = () => {
 
                     {/* Số lượng & Nút Add */}
                     <div className="flex flex-col sm:flex-row gap-4 mb-12">
-                        <div className="flex items-center justify-between bg-slate-100 p-2 rounded-1.5rem border-2 border-slate-100 w-full sm:w-40">
+                        <div className="flex items-center justify-between border border-slate-300 h-14 px-2 w-full sm:w-40">
                             <button
                                 onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
-                                className="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm hover:scale-95 transition-transform"
+                                className="w-10 h-10 flex items-center justify-center hover:bg-slate-100"
                             >
                                 <Minus size={14} strokeWidth={3} />
                             </button>
-                            <span className="font-black text-lg italic">{quantity}</span>
+                            <span className="font-semibold text-lg">{quantity}</span>
                             <button
                                 onClick={() => setQuantity(prev => Math.min(currentVariant?.stock || 99, prev + 1))}
-                                className="w-10 h-10 flex items-center justify-center bg-white rounded-xl shadow-sm hover:scale-95 transition-transform"
+                                className="w-10 h-10 flex items-center justify-center hover:bg-slate-100"
                             >
                                 <Plus size={14} strokeWidth={3} />
                             </button>
@@ -274,51 +274,51 @@ const ProductDetail = () => {
                         <button
                             onClick={handleAddToCart}
                             disabled={currentVariant?.stock === 0 || isSubmitting}
-                            className="flex-1 bg-blue-600 text-white py-5 rounded-1.5rem font-black uppercase text-xs tracking-[0.2em] hover:bg-slate-900 transition-all shadow-xl shadow-blue-100 flex items-center justify-center gap-3 disabled:bg-slate-200 disabled:shadow-none group"
+                            className="flex-1 h-14 rounded-full bg-black text-white font-semibold uppercase text-sm tracking-wide hover:bg-orange-600 transition-colors flex items-center justify-center gap-3 disabled:bg-slate-200 disabled:text-slate-400"
                         >
                             {isSubmitting ? (
                                 <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                             ) : (
-                                <><ShoppingCart size={18} className="group-hover:-translate-y-1 transition-transform" /> {currentVariant?.stock === 0 ? 'Hết hàng' : currentVariant ? 'Thêm vào giỏ' : 'Chọn size để mua'}</>
+                                <><ShoppingCart size={18} /> {currentVariant?.stock === 0 ? 'Hết hàng' : currentVariant ? 'Thêm vào giỏ' : 'Chọn size để mua'}</>
                             )}
                         </button>
                     </div>
 
                     {/* Chính sách - Card style */}
-                    <div className="grid grid-cols-2 gap-4 p-6 bg-slate-50 rounded-2rem border border-slate-100">
+                    <div className="grid grid-cols-2 gap-4 pt-6 border-t border-slate-200">
                         <div className="flex flex-col gap-2">
-                            <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm">
+                            <div className="text-black">
                                 <Truck size={16} />
                             </div>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-900 italic">Miễn phí giao hàng</p>
-                            <p className="text-[10px] text-slate-400 font-medium">Cho hóa đơn từ 2.000.000đ</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide">Miễn phí giao hàng</p>
+                            <p className="text-xs text-slate-500">Cho hóa đơn từ 2.000.000đ</p>
                         </div>
                         <div className="flex flex-col gap-2">
-                            <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center text-blue-600 shadow-sm">
+                            <div className="text-black">
                                 <ShieldCheck size={16} />
                             </div>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-900 italic">Bảo hành 12 tháng</p>
-                            <p className="text-[10px] text-slate-400 font-medium">Cam kết hàng Auth 100%</p>
+                            <p className="text-xs font-semibold uppercase tracking-wide">Bảo hành 12 tháng</p>
+                            <p className="text-xs text-slate-500">Cam kết hàng Auth 100%</p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Mô tả / Đánh giá */}
-            <div className="mt-32" id="product-tabs">
-                <div className="flex gap-12 border-b border-slate-100 mb-12">
+            <div className="mt-20" id="product-tabs">
+                <div className="flex gap-10 border-b border-slate-200 mb-10">
                     {[['description', 'Mô tả chi tiết'], ['reviews', `Đánh giá (${reviewSummary?.total ?? 0})`]].map(([key, label]) => (
                         <button
                             key={key}
                             onClick={() => setTab(key)}
-                            className={`pb-6 -mb-px border-b-2 text-[11px] font-black uppercase tracking-[0.3em] transition-colors ${tab === key ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-400 hover:text-slate-900'}`}
+                            className={`pb-4 -mb-px border-b-2 text-sm font-semibold uppercase tracking-wide transition-colors ${tab === key ? 'border-black text-black' : 'border-transparent text-slate-400 hover:text-black'}`}
                         >
                             {label}
                         </button>
                     ))}
                 </div>
                 <div className={tab === 'description' ? 'max-w-4xl' : 'hidden'}>
-                    <div className="text-slate-500 leading-loose text-sm font-medium whitespace-pre-line bg-white rounded-2rem">
+                    <div className="text-slate-600 leading-relaxed text-sm whitespace-pre-line">
                         {product.description}
                     </div>
                 </div>
@@ -328,7 +328,7 @@ const ProductDetail = () => {
                 </div>
 
                 {/* HỆ THỐNG GỢI Ý - Truyền variant ID hiện tại */}
-                <div className="mt-32">
+                <div className="mt-20">
                     <RecommendationList
                         currentVariantId={currentVariant?.id || product.variants[0]?.id}
                     />

@@ -138,7 +138,7 @@ const Cart = () => {
     }
 
     return (
-        <div className="max-w-7xl mx-auto px-6 py-16 bg-white min-h-screen">
+        <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-10 bg-white min-h-screen">
             <Toaster position="bottom-right" />
 
             {/* Header */}
@@ -147,11 +147,11 @@ const Cart = () => {
                     <Link to="/products" className="inline-flex items-center gap-2 text-slate-400 hover:text-black font-bold text-xs uppercase tracking-widest transition-all">
                         <ArrowLeft size={16} /> Quay lại cửa hàng
                     </Link>
-                    <h1 className="text-5xl font-black uppercase italic tracking-tighter leading-none">Giỏ hàng <span className="text-indigo-600">.</span></h1>
+                    <h1 className="text-3xl md:text-4xl font-semibold uppercase tracking-tight">Giỏ hàng</h1>
                 </div>
                 <div className="flex items-center gap-4">
-                    <span className="bg-slate-100 px-4 py-2 rounded-xl text-sm font-black uppercase tracking-widest">{cartData.items.length} Items</span>
-                    <button onClick={clearCart} className="text-xs font-bold text-red-400 hover:text-red-600 uppercase tracking-widest underline decoration-2 underline-offset-4 transition-all">Xóa tất cả</button>
+                    <span className="text-sm text-slate-500">{cartData.items.length} sản phẩm</span>
+                    <button onClick={clearCart} className="text-sm font-medium text-slate-500 hover:text-orange-600 underline underline-offset-4 transition-colors">Xóa tất cả</button>
                 </div>
             </div>
 
@@ -161,7 +161,7 @@ const Cart = () => {
                     {cartData.items.map((item) => (
                         <div key={item.id} className="flex flex-col sm:flex-row gap-8 pb-8 border-b border-slate-50 group">
                             {/* Ảnh sản phẩm */}
-                            <div className="w-full sm:w-44 h-44 rounded-2rem overflow-hidden bg-slate-50 relative shrink-0">
+                            <div className="w-full sm:w-40 aspect-[4/5] sm:aspect-auto sm:h-52 overflow-hidden bg-slate-100 relative shrink-0">
                                 <img
                                     src={item.variant?.product?.image?.startsWith('http') ? item.variant.product.image : `${BASE_URL}/${item.variant?.product?.image}`}
                                     className="w-full h-full object-cover transition-transform duration-700"
@@ -175,14 +175,14 @@ const Cart = () => {
                             <div className="flex-1 flex flex-col py-2">
                                 <div className="flex justify-between items-start">
                                     <div>
-                                        <h3 className="font-black text-2xl text-slate-900 uppercase italic tracking-tighter mb-2 leading-tight">
+                                        <h3 className="font-semibold text-lg text-black uppercase tracking-tight mb-2">
                                             {item.variant?.product?.name}
                                         </h3>
                                         <div className="flex items-center gap-3">
-                                            <span className="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-black uppercase tracking-widest text-slate-500">Size: {item.variant?.size}</span>
-                                            <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-lg">
+                                            <span className="px-3 py-1 border border-slate-300 text-[11px] font-medium uppercase tracking-wide text-slate-600">Size: {item.variant?.size}</span>
+                                            <div className="flex items-center gap-2 px-3 py-1 border border-slate-300">
                                                 <div className="w-2 h-2 rounded-full shadow-sm" style={{ backgroundColor: item.variant?.color }}></div>
-                                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{colorName(item.variant?.color)}</span>
+                                                <span className="text-[11px] font-medium uppercase tracking-wide text-slate-600">{colorName(item.variant?.color)}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -194,9 +194,9 @@ const Cart = () => {
                                 <div className="flex justify-between items-end mt-auto pt-6">
                                     {/* Bộ tăng giảm số lượng */}
                                     <div>
-                                    <div className="flex items-center gap-6 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
+                                    <div className="flex items-center gap-5 border border-slate-300 px-4 h-11">
                                         <button onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Giảm số lượng" className="text-slate-400 hover:text-black transition-colors disabled:opacity-30 disabled:hover:text-slate-400"><Minus size={16} /></button>
-                                        <span className="text-lg font-black w-4 text-center">{item.quantity}</span>
+                                        <span className="text-base font-semibold w-4 text-center">{item.quantity}</span>
                                         <button onClick={() => updateQuantity(item.id, item.quantity + 1)} disabled={item.variant?.stock != null && item.quantity >= item.variant.stock} aria-label="Tăng số lượng" className="text-slate-400 hover:text-black transition-colors disabled:opacity-30 disabled:hover:text-slate-400"><Plus size={16} /></button>
                                     </div>
                                         {item.variant?.stock != null && item.variant.stock <= 5 && (
@@ -205,7 +205,7 @@ const Cart = () => {
                                     </div>
                                     <div className="text-right">
                                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Thành tiền</p>
-                                        <p className="font-black text-2xl text-indigo-600 tracking-tighter">{formatPrice(item.variant?.price * item.quantity)}</p>
+                                        <p className="font-semibold text-xl text-black">{formatPrice(item.variant?.price * item.quantity)}</p>
                                         {item.variant?.discountPercent > 0 && (
                                             <p className="text-xs text-slate-400"><s>{formatPrice(item.variant.originalPrice * item.quantity)}</s> <span className="text-red-600 font-bold">-{item.variant.discountPercent}%</span></p>
                                         )}
@@ -218,28 +218,28 @@ const Cart = () => {
 
                 {/* Tóm tắt đơn hàng */}
                 <div className="lg:col-span-4">
-                    <div className="bg-slate-900 text-white p-10 rounded-[3rem] sticky top-32 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)]">
-                        <h2 className="text-2xl font-black uppercase italic tracking-tighter mb-10 flex items-center gap-3">
-                            <CreditCard className="text-indigo-400" /> Thanh toán
+                    <div className="border border-black p-8 sticky top-28">
+                        <h2 className="text-lg font-semibold uppercase tracking-tight mb-8 flex items-center gap-3">
+                            <CreditCard size={20} /> Tóm tắt đơn hàng
                         </h2>
 
-                        <div className="space-y-6 mb-10 border-b border-slate-800 pb-10">
+                        <div className="space-y-4 mb-8 border-b border-slate-200 pb-8">
                             <div className="flex justify-between items-center">
-                                <span className="text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">Tạm tính</span>
-                                <span className="font-bold text-lg">{formatPrice(subtotal)}</span>
+                                <span className="text-slate-500 text-sm">Tạm tính</span>
+                                <span className="font-semibold">{formatPrice(subtotal)}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-slate-400 font-bold uppercase text-[10px] tracking-[0.2em]">Vận chuyển</span>
-                                <span className="text-green-400 font-black uppercase text-[10px] tracking-[0.2em]">Miễn phí ✨</span>
+                                <span className="text-slate-500 text-sm">Vận chuyển</span>
+                                <span className="text-green-700 font-semibold text-sm">Miễn phí</span>
                             </div>
                         </div>
 
-                        <div className="mb-10 text-center">
-                            <p className="text-slate-500 font-bold uppercase text-[10px] tracking-[0.3em] mb-2">Tổng cộng thanh toán</p>
-                            <p className="text-5xl font-black tracking-tighter text-white italic">{formatPrice(subtotal)}</p>
+                        <div className="mb-8">
+                            <p className="text-slate-500 text-sm mb-1">Tổng cộng</p>
+                            <p className="text-3xl font-semibold">{formatPrice(subtotal)}</p>
                         </div>
 
-                        <Link to="/checkout" className="group relative block w-full bg-indigo-600 hover:bg-white text-white hover:text-black py-6 rounded-2rem font-black uppercase text-sm tracking-[0.2em] transition-all duration-500 overflow-hidden text-center shadow-xl active:scale-95">
+                        <Link to="/checkout" className="block w-full h-14 leading-[3.5rem] rounded-full bg-black hover:bg-orange-600 text-white font-semibold uppercase text-sm tracking-wide transition-colors text-center">
                             <span className="relative z-10">Thanh toán ngay</span>
                         </Link>
 
