@@ -35,7 +35,7 @@ class UserController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching the user list',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -53,7 +53,7 @@ class UserController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching the user',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -71,7 +71,7 @@ class UserController {
             res.status(500).json({
                 success: false,
                 message: 'Create user failed',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -90,7 +90,7 @@ class UserController {
             res.status(500).json({
                 success: false,
                 message: "Update user failed",
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -116,7 +116,7 @@ class UserController {
             res.status(500).json({
                 success: false,
                 message: "An error occurred while deleting the user",
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }

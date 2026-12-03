@@ -40,7 +40,7 @@ class ProductVariantController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching product variants',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -57,7 +57,7 @@ class ProductVariantController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching the product variant',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -74,7 +74,7 @@ class ProductVariantController {
             res.status(500).json({
                 success: false,
                 message: 'Create product variant failed',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -95,7 +95,7 @@ class ProductVariantController {
             res.status(500).json({
                 success: false,
                 message: 'Update product variant failed',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -119,7 +119,7 @@ class ProductVariantController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while deleting product variant',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }

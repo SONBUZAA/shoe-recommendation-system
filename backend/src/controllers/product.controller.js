@@ -35,7 +35,7 @@ class ProductController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching the product list',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -52,7 +52,7 @@ class ProductController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching the product',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -70,7 +70,7 @@ class ProductController {
             res.status(500).json({
                 success: false,
                 message: 'Create product failed',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -89,7 +89,7 @@ class ProductController {
             res.status(500).json({
                 success: false,
                 message: "Update product failed",
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -115,7 +115,7 @@ class ProductController {
             res.status(500).json({
                 success: false,
                 message: "An error occurred while deleting the product",
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }

@@ -5,7 +5,7 @@ const { getForYou } = require('../services/forYou.service');
 const userIdFromToken = (req) => {
     try {
         const token = req.headers.authorization?.split(' ')[1];
-        return token ? jwt.verify(token, process.env.JWT_SECRET).id : null;
+        return token ? jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }).id : null;
     } catch {
         return null;
     }
@@ -25,7 +25,7 @@ class UserBehaviorController {
             });
             res.status(200).json({ success: true });
         } catch (error) {
-            res.status(500).json({ success: false, error: error.message });
+            res.status(500).json({ success: false, error: process.env.NODE_ENV === 'production' ? undefined : error.message });
         }
     }
 
@@ -34,7 +34,7 @@ class UserBehaviorController {
             const data = await getForYou(userIdFromToken(req));
             res.status(200).json({ success: true, data });
         } catch (error) {
-            res.status(500).json({ success: false, error: error.message });
+            res.status(500).json({ success: false, error: process.env.NODE_ENV === 'production' ? undefined : error.message });
         }
     }
 
@@ -44,7 +44,7 @@ class UserBehaviorController {
             const recommendations = await UserBehaviorService.getRecommendations(variantId);
             res.status(200).json({ success: true, data: recommendations });
         } catch (error) {
-            res.status(500).json({ success: false, error: error.message });
+            res.status(500).json({ success: false, error: process.env.NODE_ENV === 'production' ? undefined : error.message });
         }
     }
 }

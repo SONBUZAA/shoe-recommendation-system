@@ -13,7 +13,7 @@ class RoleController {
             res.status(500).json({
                 success: false,
                 message: 'Failed to fetch roles',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -31,7 +31,7 @@ class RoleController {
             res.status(500).json({
                 success: false,
                 message: 'Failed to fetch role',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -49,7 +49,7 @@ class RoleController {
             res.status(500).json({
                 success: false,
                 message: 'Failed to create role',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -68,7 +68,7 @@ class RoleController {
             res.status(500).json({
                 success: false,
                 message: 'Failed to update role',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -85,7 +85,7 @@ class RoleController {
             res.status(500).json({
                 success: false,
                 message: 'Failed to delete role',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
