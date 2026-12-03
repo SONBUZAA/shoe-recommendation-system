@@ -7,7 +7,9 @@ const { priceFor, priceRange } = require('./promotion.service');
 
 class ProductService {
     static async getAllProductsHome(options = {}) {
-        const { offset, limit, search, brand } = options;
+        const { offset, limit, search, brand, sort, minPrice, maxPrice, inStock } = options;
+        // Giá hiển thị phụ thuộc khuyến mãi theo hãng nên sắp xếp/lọc giá làm sau khi tính giá (catalog nhỏ)
+        const inMemory = sort === 'price_asc' || sort === 'price_desc' || minPrice != null || maxPrice != null || inStock;
 
         const whereClause = {};
         if (brand) whereClause.brand = brand;
@@ -17,8 +19,7 @@ class ProductService {
 
         const queryOptions = {
             where: whereClause,
-            offset,
-            limit,
+            ...(inMemory ? {} : { offset, limit }),
             include: [{
                 model: ProductVariant,
                 as: 'variants',
@@ -53,10 +54,15 @@ class ProductService {
             };
         });
 
-        return {
-            count: result.count,
-            rows: processedProducts
-        };
+        if (!inMemory) return { count: result.count, rows: processedProducts };
+
+        let list = processedProducts.filter((p) =>
+            (minPrice == null || p.minPrice >= minPrice) &&
+            (maxPrice == null || p.minPrice <= maxPrice) &&
+            (!inStock || p.totalStock > 0));
+        if (sort === 'price_asc') list.sort((a, b) => a.minPrice - b.minPrice);
+        else if (sort === 'price_desc') list.sort((a, b) => b.minPrice - a.minPrice);
+        return { count: list.length, rows: list.slice(offset || 0, (offset || 0) + (limit || list.length)) };
     }
 
     static async getBrands() {

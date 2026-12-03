@@ -130,7 +130,11 @@ class ProductController {
                 offset,
                 limit: pageSize,
                 search: req.query.search,
-                brand: req.query.brand
+                brand: req.query.brand,
+                sort: ['price_asc', 'price_desc'].includes(req.query.sort) ? req.query.sort : undefined,
+                minPrice: req.query.minPrice !== undefined && req.query.minPrice !== '' ? Number(req.query.minPrice) || 0 : undefined,
+                maxPrice: req.query.maxPrice !== undefined && req.query.maxPrice !== '' ? Number(req.query.maxPrice) || undefined : undefined,
+                inStock: req.query.inStock === '1'
             });
 
             res.status(200).json({
