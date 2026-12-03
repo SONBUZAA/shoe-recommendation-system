@@ -18,6 +18,10 @@ Tóm tắt các lớp bảo vệ của hệ thống và những việc cần là
 | Dữ liệu đơn hàng bẩn | Kiểm tra kiểu, độ dài, số điện thoại, địa chỉ khi đặt hàng; email đơn hàng đã escape HTML |
 | Lộ mã quên mật khẩu | Mã chỉ trả thẳng về màn hình khi chủ động đặt `ALLOW_DEV_CODES=true` (mặc định tắt) |
 | Thư viện có lỗ hổng | Đã cập nhật; còn 2 cảnh báo mức vừa của `uuid` (do `sequelize`), không bị khai thác qua mã nguồn này |
+| Đánh cắp phiên qua XSS | Phiên đăng nhập là cookie **HttpOnly** (JavaScript không đọc được), `SameSite=Lax`, `Secure` khi chạy production. Trình duyệt không nhận token trong nội dung trả về |
+| CSRF (trang lạ gửi lệnh thay người dùng) | Yêu cầu ghi dữ liệu dùng cookie phải có Origin hoặc Referer thuộc `CLIENT_URL`, ngoài ra có SameSite=Lax |
+| Mã độc chèn vào trang | Frontend có Content-Security-Policy chặt (chỉ script của chính trang, ảnh và API từ nguồn đã biết), chặn nhúng khung, không gọi dịch vụ ảnh bên ngoài |
+| Admin làm bậy hoặc bị chiếm tài khoản | Mọi thao tác thêm/sửa/xoá của admin được ghi vào **nhật ký** (người làm, việc gì, kết quả, IP; không lưu nội dung gửi lên). Xem ở Admin > Nhật ký thao tác |
 | Chiếm quyền | Vai trò kiểm tra lại từ database ở mỗi yêu cầu; tài khoản tự đăng ký luôn là khách; VNPAY kiểm tra chữ ký HMAC-SHA512 |
 
 ## Cần làm khi chạy thật
@@ -32,8 +36,8 @@ Tóm tắt các lớp bảo vệ của hệ thống và những việc cần là
 
 ## Hạn chế đã biết
 
-- Token đăng nhập lưu ở `localStorage` của trình duyệt (dễ bị đánh cắp nếu có lỗ hổng XSS). Giao diện React đã tránh `innerHTML` nên rủi ro thấp; chuyển sang cookie `HttpOnly` là hướng nâng cấp tiếp theo.
-- Frontend chưa có Content-Security-Policy; nên thêm ở máy chủ web khi triển khai.
-- Chưa có xác thực hai bước và chưa có nhật ký kiểm toán thao tác admin.
+- Cấu hình CSP nằm trong `vite.config.js` (áp dụng khi chạy `vite` hoặc `vite preview`). Khi đưa bản build lên máy chủ web riêng (Nginx...), phải đặt lại các tiêu đề bảo mật ở máy chủ đó, gồm `Content-Security-Policy` (script-src 'self'; img-src và connect-src thêm địa chỉ API), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`.
+- Giao diện web và API phải cùng "site" (cùng tên miền gốc, ví dụ `shop.ten-mien.vn` và `api.ten-mien.vn`) thì cookie SameSite=Lax mới hoạt động. Hai tên miền khác hẳn nhau cần đổi sang `SameSite=None; Secure` và kiểm tra CSRF chặt hơn.
+- Chưa có xác thực hai bước.
 
 Phát hiện lỗ hổng: báo riêng cho chủ cửa hàng, không đăng công khai.
