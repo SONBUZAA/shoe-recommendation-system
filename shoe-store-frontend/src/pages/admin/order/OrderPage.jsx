@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Package, RefreshCw, LayoutGrid, List, X, Calendar, Clock, ShoppingBag, MapPin, Phone, User } from 'lucide-react';
+import { Download, Package, RefreshCw, LayoutGrid, List, X, Calendar, Clock, ShoppingBag, MapPin, Phone, User } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import OrderList from './OrderList';
 import Pagination from '../../../components/common/Pagination';
 import OrderForm from './OrderForm';
 import OrderDetail from './OrderDetail';
 import { API_URL } from '../../../config/api';
+import { downloadCsv } from '../../../utils/downloadCsv';
+import { STATUS } from '../../../utils/orderStatus';
 
 
 const OrderPage = () => {
@@ -99,6 +101,10 @@ const OrderPage = () => {
                         </button>
                     </div>
 
+                    <button onClick={() => downloadCsv('orders.csv', { status: statusFilter })} className="flex items-center gap-2 px-4 py-3.5 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-600 hover:bg-gray-50 active:scale-95">
+                        <Download size={18} /> Xuất CSV
+                    </button>
+
                     {/* Refresh */}
                     <button onClick={fetchOrders} className="p-3.5 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 transition-all active:scale-95">
                         <RefreshCw size={20} className={`${isLoading ? 'animate-spin text-blue-600' : 'text-gray-400'}`} />
@@ -108,7 +114,7 @@ const OrderPage = () => {
 
             {/* FILTER TABS */}
             <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
-                {['all', 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'].map(s => (
+                {['all', 'pending', 'paid', 'confirmed', 'shipped', 'delivered', 'cancelled'].map(s => (
                     <button
                         key={s}
                         onClick={() => handleFilterChange(s)}
@@ -117,7 +123,7 @@ const OrderPage = () => {
                                 : 'bg-white text-gray-400 border-gray-50 hover:border-gray-200'
                             }`}
                     >
-                        {s === 'all' ? 'Tất cả đơn' : s}
+                        {s === 'all' ? 'Tất cả đơn' : STATUS[s].label}
                     </button>
                 ))}
             </div>

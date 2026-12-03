@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Package, Plus, RefreshCw, LayoutGrid, List, X, Tag, DollarSign, Box, Calendar, Clock, Info } from 'lucide-react';
+import { Download, Package, Plus, RefreshCw, LayoutGrid, List, X, Tag, DollarSign, Box, Calendar, Clock, Info } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import ProductList from './ProductList'; // Bạn nhớ tạo component này tương tự UserList
 import Pagination from '../../../components/common/Pagination';
 import ProductForm from './ProductForm';
 import { imageUrl } from '../../../utils/imageUrl';
 import { API_URL } from '../../../config/api';
+import { downloadCsv } from '../../../utils/downloadCsv';
 
 
 const ProductPage = () => {
@@ -95,6 +96,10 @@ const ProductPage = () => {
                     {/* Refresh */}
                     <button onClick={fetchProducts} className="p-3.5 bg-white border border-gray-200 rounded-2xl hover:bg-gray-50 transition-all">
                         <RefreshCw size={20} className={`${isLoading ? 'animate-spin text-orange-600' : 'text-gray-400'}`} />
+                    </button>
+
+                    <button onClick={() => downloadCsv('products.csv')} className="flex items-center gap-2 px-4 py-3.5 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-600 hover:bg-gray-50 active:scale-95">
+                        <Download size={18} /> Xuất CSV
                     </button>
 
                     {/* Add New */}
