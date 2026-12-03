@@ -65,7 +65,7 @@ const AdminHeader = () => {
                                 // Nếu link ảnh die, render lại chữ viết tắt
                                 onError={(e) => {
                                     e.target.onerror = null; // Ngăn loop vô hạn
-                                    e.target.parentElement.innerHTML = `<span class="font-bold text-sm tracking-tighter">${getInitials(user)}</span>`;
+                                    e.target.parentElement.textContent = getInitials(user);
                                 }}
                             />
                         ) : (
