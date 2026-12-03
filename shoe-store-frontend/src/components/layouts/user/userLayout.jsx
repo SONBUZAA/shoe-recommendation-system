@@ -15,7 +15,7 @@ const UserLayout = () => {
 
     const navItems = [
         { icon: Home, label: 'Trang chủ', path: '/' },
-        { icon: Search, label: 'Tìm kiếm', path: '/products' },
+        { icon: Search, label: 'Tìm kiếm', path: '/products', opensSearch: true },
         { icon: ShoppingBag, label: 'Giỏ hàng', path: '/cart' },
         { icon: User, label: 'Tôi', path: '/profile' },
     ];
@@ -42,6 +42,14 @@ const UserLayout = () => {
                 {navItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = location.pathname === item.path;
+                    if (item.opensSearch) {
+                        return (
+                            <button key={item.path} type="button" onClick={() => window.dispatchEvent(new Event('open-search'))} className="flex flex-col items-center gap-1">
+                                <Icon size={22} className="text-gray-400" />
+                                <span className="text-[10px] font-bold text-gray-400">{item.label}</span>
+                            </button>
+                        );
+                    }
                     return (
                         <Link key={item.path} to={item.path} className="flex flex-col items-center gap-1">
                             <Icon size={22} className={isActive ? 'text-blue-600' : 'text-gray-400'} />
