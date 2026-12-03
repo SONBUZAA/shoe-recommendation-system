@@ -3,7 +3,7 @@ const router = express.Router();
 const authMiddleware = require('../middlewares/auth.middleware');
 const adminMiddleware = require('../middlewares/admin.middleware');
 const Stats = require('../services/adminStats.service');
-const { Review, Coupon } = require('../models');
+const { Review, Coupon, AuditLog } = require('../models');
 
 router.use(authMiddleware, adminMiddleware);
 
@@ -55,6 +55,14 @@ router.put('/coupons/:id', async (req, res) => {
 router.delete('/coupons/:id', wrap(async (req, res) => {
     const n = await Coupon.destroy({ where: { id: req.params.id } });
     res.status(n ? 200 : 404).json({ success: !!n, message: n ? 'Đã xoá mã' : 'Không tìm thấy mã' });
+}));
+
+// --- Nhật ký thao tác của admin ---
+router.get('/audit-logs', wrap(async (req, res) => {
+    const limit = Math.min(parseInt(req.query.limit, 10) || 50, 200);
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const { rows, count } = await AuditLog.findAndCountAll({ order: [['id', 'DESC']], limit, offset: (page - 1) * limit });
+    res.json({ success: true, data: rows, total: count, page, pages: Math.max(Math.ceil(count / limit), 1) });
 }));
 
 router.get('/export/orders.csv', wrap(async (req, res) => csv(res, 'don-hang', await Stats.ordersCsv(req.query))));

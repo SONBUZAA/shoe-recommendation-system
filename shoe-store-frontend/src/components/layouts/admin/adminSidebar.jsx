@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import {
     LayoutDashboard, ShoppingCart, Package, Users, LogOut,
     ChevronRight, ChevronDown, ShieldCheck, UserCircle, Layers, Box,
-    Star, Ticket, Store // Chỉ import các icon thực sự từ thư viện
+    Star, Ticket, ScrollText, Store // Chỉ import các icon thực sự từ thư viện
 } from 'lucide-react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { logout } from '../../../utils/logout';
 
 // 1. Thành phần SidebarItem (Tự định nghĩa)
 const SidebarItem = ({ icon: Icon, label, to, isChild = false, variant = "default" }) => {
@@ -72,10 +73,9 @@ const SidebarGroup = ({ icon: Icon, label, children, activeUrls = [] }) => {
 const AdminSidebar = () => {
     const navigate = useNavigate();
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
         if (window.confirm("Bạn có chắc chắn muốn đăng xuất?")) {
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
+            await logout();
             navigate('/admin/login');
         }
     };
@@ -129,6 +129,7 @@ const AdminSidebar = () => {
                     <SidebarItem icon={ShoppingCart} label="Đơn hàng" to="orders" />
                     <SidebarItem icon={Star} label="Đánh giá" to="reviews" />
                     <SidebarItem icon={Ticket} label="Mã giảm giá" to="coupons" />
+                    <SidebarItem icon={ScrollText} label="Nhật ký thao tác" to="audit" />
                 </div>
             </nav>
 

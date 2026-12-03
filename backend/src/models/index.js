@@ -12,6 +12,7 @@ const Review = require('./review.model');
 const Coupon = require('./coupon.model');
 const Address = require('./address.model');
 const Subscriber = require('./subscriber.model');
+const AuditLog = require('./auditLog.model');
 const initRelationships = require('./initRelationships');
 
 const db = {
@@ -28,6 +29,7 @@ const db = {
     Coupon,
     Address,
     Subscriber,
+    AuditLog,
     sequelize
 };
 

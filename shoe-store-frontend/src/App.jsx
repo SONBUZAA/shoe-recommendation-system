@@ -27,6 +27,7 @@ const ProductPage = lazy(() => import('./pages/admin/product/ProductPage'));
 const VariantPage = lazy(() => import('./pages/admin/product-variant/VariantPage'));
 const OrderPage = lazy(() => import('./pages/admin/order/OrderPage'));
 const ReviewPage = lazy(() => import('./pages/admin/review/ReviewPage'));
+const AuditLogPage = lazy(() => import('./pages/admin/audit/AuditLogPage'));
 const CouponPage = lazy(() => import('./pages/admin/coupon/CouponPage'));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 
@@ -71,6 +72,7 @@ function App() {
           <Route path='orders' element={<OrderPage />} />
           <Route path="reviews" element={<ReviewPage />} />
           <Route path="coupons" element={<CouponPage />} />
+          <Route path="audit" element={<AuditLogPage />} />
         </Route>
 
         {/* AUTH */}
