@@ -3,6 +3,7 @@ import { User, Mail, Camera, Lock, Save, Edit3, ShieldCheck, KeyRound, Phone } f
 import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast'; // Sử dụng toast thay cho alert để chuyên nghiệp hơn
 import { API_URL, SERVER_URL } from '../../config/api';
+import AddressBook from '../../components/address/AddressBook';
 
 const ProfilePage = () => {
     // Biến môi trường
@@ -98,7 +99,7 @@ const ProfilePage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#f1f5f9] py-16 px-4 flex justify-center items-start font-sans antialiased text-slate-900">
+        <div className="min-h-screen bg-[#f1f5f9] py-16 px-4 flex flex-col items-center gap-6 font-sans antialiased text-slate-900">
             <Toaster position="top-right" />
             <div className="w-full max-w-2xl bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden border border-white/20">
 
@@ -282,6 +283,7 @@ const ProfilePage = () => {
                     </div>
                 </div>
             </div>
+            <div className="w-full max-w-2xl"><AddressBook /></div>
         </div>
     );
 };
