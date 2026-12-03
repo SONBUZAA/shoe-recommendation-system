@@ -1,10 +1,11 @@
 const jwt = require('jsonwebtoken');
+const { readToken } = require('../utils/session');
 const UserBehaviorService = require('../services/userBehavior.service');
 const { getForYou } = require('../services/forYou.service');
 
 const userIdFromToken = (req) => {
     try {
-        const token = req.headers.authorization?.split(' ')[1];
+        const { token } = readToken(req);
         return token ? jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }).id : null;
     } catch {
         return null;

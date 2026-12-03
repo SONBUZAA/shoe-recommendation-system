@@ -4,6 +4,7 @@ import { API_URL } from '../config/api';
 // Tạo một bản instance của axios
 const axiosClient = axios.create({
     baseURL: API_URL,
+    withCredentials: true, // gửi cookie phiên HttpOnly
     headers: {
         'Content-Type': 'application/json',
     },
@@ -16,7 +17,8 @@ const axiosClient = axios.create({
 axiosClient.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem('token');
-        if (token) {
+        // Cờ 'session' nghĩa là phiên nằm trong cookie, không cần header. Token thật (phiên cũ) vẫn được gửi để không bị đăng xuất đột ngột
+        if (token && token !== 'session') {
             config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
@@ -40,7 +42,7 @@ axiosClient.interceptors.response.use(
         if (error.response?.status === 401 && !error.config?.url?.includes('/auth/login')) {
             console.error("Token hết hạn hoặc không hợp lệ. Đang đăng xuất...");
 
-            // 1. Xóa sạch dấu vết trong LocalStorage
+            // 1. Xóa dữ liệu phiên trên máy (cookie hết hạn thì server đã bỏ qua)
             localStorage.removeItem('token');
             localStorage.removeItem('user');
 

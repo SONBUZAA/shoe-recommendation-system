@@ -1,18 +1,23 @@
 const jwt = require('jsonwebtoken');
 const { User, Role } = require('../models');
+const { readToken } = require('../utils/session');
+const { sameOriginOnly } = require('./security');
 
 module.exports = async function authMiddleware(req, res, next) {
     try {
-        const authHeader = req.headers.authorization;
+        const { token, fromCookie } = readToken(req);
 
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        if (!token) {
             return res.status(401).json({
                 success: false,
                 message: 'Authorization token missing'
             });
         }
 
-        const token = authHeader.split(' ')[1];
+        // Phiên cookie do trình duyệt tự gửi nên cần chặn yêu cầu ghi từ trang lạ (CSRF)
+        if (fromCookie && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !sameOriginOnly(req)) {
+            return res.status(403).json({ success: false, message: 'Yêu cầu bị từ chối vì không đến từ web của cửa hàng' });
+        }
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 

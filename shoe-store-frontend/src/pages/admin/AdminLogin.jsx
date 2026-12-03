@@ -42,7 +42,7 @@ export default function AdminLogin() {
                 setError('Tài khoản này không có quyền quản trị.');
                 return;
             }
-            localStorage.setItem('token', data.token);
+            localStorage.setItem('token', 'session'); // cờ đã đăng nhập; token thật nằm trong cookie HttpOnly
             localStorage.setItem('user', JSON.stringify(data.user));
             navigate(target, { replace: true });
         } catch (err) {

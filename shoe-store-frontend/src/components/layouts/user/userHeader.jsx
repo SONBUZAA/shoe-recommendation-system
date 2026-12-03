@@ -12,6 +12,7 @@ import { useWishlist } from '../../../utils/wishlist';
 import { imageUrl } from '../../../utils/imageUrl';
 import { BRANDS } from '../../../config/brands';
 import { CONTACT } from '../../../config/brand';
+import { logout } from '../../../utils/logout';
 
 const NAV = [['/products', 'Sản phẩm'], ['/collections', 'Bộ sưu tập'], ['/track', 'Tra cứu đơn']];
 
@@ -61,8 +62,8 @@ const UserHeader = () => {
         }
     }, []);
 
-    const handleLogout = () => {
-        localStorage.clear();
+    const handleLogout = async () => {
+        await logout();
         navigate('/auth/login');
         window.location.reload();
     };

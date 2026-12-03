@@ -1,15 +1,18 @@
 const AuthService = require('../services/auth.service');
 const PasswordReset = require('../services/passwordReset.service');
+const { setSession, clearSession } = require('../utils/session');
 
 class AuthController {
     async login(req, res) {
         try {
             const { email, password } = req.body;
             const { user, token } = await AuthService.login(email, password);
+            setSession(res, token);
             res.status(200).json({
                 success: true,
                 message: 'Đăng nhập thành công',
-                token,
+                // Trình duyệt chỉ nhận cookie HttpOnly. Chỉ công cụ ngoài trình duyệt (không có Origin) mới nhận thêm token trong nội dung trả về
+                ...(req.headers.origin ? {} : { token }),
                 user
             })
         } catch (error) {
@@ -18,6 +21,11 @@ class AuthController {
                 message: error.message
             });
         }
+    }
+
+    async logout(req, res) {
+        clearSession(res);
+        res.json({ success: true, message: 'Đã đăng xuất' });
     }
 
     async register(req, res) {

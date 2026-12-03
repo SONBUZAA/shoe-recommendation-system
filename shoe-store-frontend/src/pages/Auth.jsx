@@ -50,14 +50,14 @@ export default function Auth({ onLoginSuccess }) {
         try {
             // Sử dụng axiosClient đã cấu hình sẵn baseURL
             const res = await axiosClient.post(endpoint, payload);
-            const { success, token, user } = res.data;
+            const { success, user } = res.data;
 
-            if (success && token && user.role?.code === 'admin') {
+            if (success && user && user.role?.code === 'admin') {
                 setError('Tài khoản quản trị vui lòng đăng nhập tại trang /admin/login');
                 setLoading(false);
-            } else if (success && token) {
+            } else if (success && user) {
                 // 1. Lưu thông tin vào Storage
-                localStorage.setItem('token', token);
+                localStorage.setItem('token', 'session'); // chỉ là cờ đã đăng nhập; token thật nằm trong cookie HttpOnly
                 localStorage.setItem('user', JSON.stringify(user));
 
                 if (mode === 'login' && rememberMe) {

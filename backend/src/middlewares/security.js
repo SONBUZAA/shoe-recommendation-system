@@ -9,6 +9,7 @@ const corsOptions = {
         if (!origin || clientOrigins().includes(origin)) return cb(null, true);
         return cb(null, false);
     },
+    credentials: true, // cho phép trình duyệt gửi cookie phiên
     maxAge: 600
 };
 
@@ -49,4 +50,10 @@ function rateLimit({ windowMs, max, key = (req) => req.ip, message = 'Bạn thao
     };
 }
 
-module.exports = { corsOptions, securityHeaders, rateLimit };
+// Chống CSRF cho phiên bằng cookie: yêu cầu ghi dữ liệu phải đến từ web của cửa hàng (Origin hoặc Referer khớp CLIENT_URL)
+function sameOriginOnly(req) {
+    const origin = req.headers.origin || (req.headers.referer ? new URL(req.headers.referer, 'http://x').origin : null);
+    return Boolean(origin) && clientOrigins().includes(origin.replace(/\/$/, ''));
+}
+
+module.exports = { corsOptions, securityHeaders, rateLimit, sameOriginOnly, clientOrigins };
