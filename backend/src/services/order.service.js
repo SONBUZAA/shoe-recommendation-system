@@ -25,6 +25,22 @@ function sortObject(obj) {
     return sorted;
 }
 
+// Thông tin giao hàng do khách nhập: kiểm tra kiểu và độ dài trước khi lưu
+function cleanShipping(info) {
+    const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const out = {
+        customer_name: text(info?.customer_name, 100),
+        phone_number: text(info?.phone_number, 20).replace(/[\s.-]/g, ''),
+        address: text(info?.address, 300),
+        note: text(info?.note, 300),
+        coupon_code: text(info?.coupon_code, 30)
+    };
+    if (!out.customer_name) throw new Error('Vui lòng nhập họ tên người nhận');
+    if (!/^(0|\+84)\d{9,10}$/.test(out.phone_number)) throw new Error('Số điện thoại không hợp lệ (VD: 0912345678)');
+    if (out.address.length < 8) throw new Error('Địa chỉ giao hàng quá ngắn');
+    return out;
+}
+
 class OrderService {
     // ==========================================
     // API THỐNG KÊ DASHBOARD (Mới thêm)
@@ -138,7 +154,8 @@ class OrderService {
     // ==========================================
     // TẠO ĐƠN HÀNG COD
     // ==========================================
-    static async createOrderCOD(userId, shippingInfo) {
+    static async createOrderCOD(userId, rawShipping) {
+        const shippingInfo = cleanShipping(rawShipping);
         const { customer_name, phone_number, address, note } = shippingInfo;
         const t = await sequelize.transaction();
 
@@ -212,7 +229,8 @@ class OrderService {
     // ==========================================
     // TẠO ĐƠN HÀNG VNPAY
     // ==========================================
-    static async createOrderVNPAY(userId, shippingInfo, ipAddress) {
+    static async createOrderVNPAY(userId, rawShipping, ipAddress) {
+        const shippingInfo = cleanShipping(rawShipping);
         // Kiểm tra cấu hình TRƯỚC khi tạo đơn, tránh mất giỏ hàng mà không thanh toán được
         const vnpay = getVnpayConfig();
         if (!vnpay) {

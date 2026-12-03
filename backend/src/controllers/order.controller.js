@@ -21,7 +21,7 @@ class OrderController {
             res.status(500).json({
                 success: false,
                 message: 'Không thể lấy dữ liệu thống kê',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -68,7 +68,7 @@ class OrderController {
             res.status(500).json({
                 success: false,
                 message: 'An error occurred while fetching the order list',
-                error: error.message
+                error: process.env.NODE_ENV === 'production' ? undefined : error.message
             });
         }
     }
@@ -216,15 +216,16 @@ class OrderController {
             const result = await OrderService.verifyVNPAYReturn(req.query);
 
             // Sau khi xử lý DB xong, đẩy trình duyệt về lại React
+            const client = String(process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '');
             if (result.success) {
-                return res.redirect(`http://localhost:5173/payment-result?status=success&orderId=${result.orderId}`);
+                return res.redirect(`${client}/payment-result?status=success&orderId=${encodeURIComponent(result.orderId)}`);
             } else {
                 // Trường hợp thất bại hoặc hủy
-                return res.redirect(`http://localhost:5173/payment-result?status=error&orderId=${result.orderId || ''}`);
+                return res.redirect(`${client}/payment-result?status=error&orderId=${encodeURIComponent(result.orderId || '')}`);
             }
         } catch (error) {
             console.error("VNPAY Error:", error);
-            return res.redirect(`http://localhost:5173/payment-result?status=error`);
+            return res.redirect(`${String(process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim().replace(/\/$/, '')}/payment-result?status=error`);
         }
     }
 }
