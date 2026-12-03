@@ -86,7 +86,7 @@ const MyOrders = () => {
 
     if (loading) return (
         <div className="min-h-[60vh] flex items-center justify-center">
-            <Loader2 className="animate-spin text-blue-600" size={36} />
+            <Loader2 className="animate-spin text-black" size={36} />
         </div>
     );
 
@@ -95,15 +95,15 @@ const MyOrders = () => {
     return (
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
             <div className="flex items-center gap-3 mb-6">
-                <div className="bg-slate-900 text-white p-3 rounded-2xl"><ShoppingBag size={24} /></div>
+                <div className="bg-black text-white p-3"><ShoppingBag size={24} /></div>
                 <div>
-                    <h1 className="text-3xl font-black tracking-tight">Đơn mua</h1>
+                    <h1 className="text-3xl font-semibold uppercase tracking-tight">Đơn mua</h1>
                     <p className="text-slate-400 text-sm">Theo dõi, thanh toán và đánh giá đơn hàng của bạn</p>
                 </div>
             </div>
 
             {/* Thanh mục kiểu Shopee, dính trên cùng khi cuộn */}
-            <div className="sticky top-20 z-20 -mx-4 sm:mx-0 bg-white sm:rounded-2xl shadow-sm border-b sm:border border-slate-100 overflow-x-auto">
+            <div className="sticky top-20 z-20 -mx-4 sm:mx-0 bg-white border-b sm:border border-slate-300 overflow-x-auto">
                 <div className="flex min-w-max">
                     {TABS.map((t) => {
                         const count = orders.filter(t.test).length;
@@ -112,11 +112,11 @@ const MyOrders = () => {
                             <button
                                 key={t.key}
                                 onClick={() => setSearchParams(t.key === 'all' ? {} : { tab: t.key })}
-                                className={`relative flex-1 px-5 py-4 text-sm font-semibold whitespace-nowrap transition-colors ${active ? 'text-blue-600' : 'text-slate-600 hover:text-blue-600'}`}
+                                className={`relative flex-1 px-5 py-4 text-sm font-semibold whitespace-nowrap transition-colors ${active ? 'text-black' : 'text-slate-500 hover:text-black'}`}
                             >
                                 {t.label}
                                 {t.key !== 'all' && count > 0 && <span className="ml-1 text-xs">({count})</span>}
-                                <span className={`absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-blue-600 transition-transform duration-300 ${active ? 'scale-x-100' : 'scale-x-0'}`} />
+                                <span className={`absolute inset-x-3 bottom-0 h-0.5 bg-black transition-transform duration-300 ${active ? 'scale-x-100' : 'scale-x-0'}`} />
                             </button>
                         );
                     })}
@@ -128,10 +128,10 @@ const MyOrders = () => {
             )}
 
             {shown.length === 0 ? (
-                <div className="page-enter mt-4 text-center py-20 bg-white rounded-2xl border border-slate-100">
+                <div className="page-enter mt-4 text-center py-20 bg-white border border-slate-300">
                     <Package size={56} className="mx-auto text-slate-200 mb-4" />
                     <p className="text-slate-500 mb-6">Chưa có đơn hàng nào {tab.key !== 'all' && `trong mục "${tab.label}"`}</p>
-                    <Link to="/products" className="inline-block bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700">Mua sắm ngay</Link>
+                    <Link to="/products" className="inline-block bg-black text-white px-8 py-3 rounded-full font-semibold uppercase text-sm hover:bg-orange-600">Mua sắm ngay</Link>
                 </div>
             ) : (
                 <div className="mt-4 space-y-4">
@@ -155,16 +155,16 @@ function OrderCard({ order, busy, onAct, onReview }) {
     const s = statusOf(order);
     const Icon = s.icon;
     const unreviewed = order.items?.some((i) => !i.review);
-    const btn = 'px-5 py-2.5 rounded-xl text-sm font-bold transition-colors disabled:opacity-50';
-    const primary = `${btn} bg-blue-600 text-white hover:bg-blue-700`;
-    const secondary = `${btn} border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-600`;
+    const btn = 'px-5 py-2.5 rounded-full text-sm font-semibold transition-colors disabled:opacity-50';
+    const primary = `${btn} bg-black text-white hover:bg-orange-600`;
+    const secondary = `${btn} border border-slate-300 text-black hover:border-black`;
 
     return (
-        <div className="page-enter bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div className="page-enter bg-white border border-slate-300 overflow-hidden">
             {/* Đầu thẻ: tên shop + trạng thái */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 border-b border-slate-100">
                 <div className="flex items-center gap-2 font-bold text-sm">
-                    <Store size={16} className="text-blue-600" /> {BRAND.name}
+                    <Store size={16} /> {BRAND.name}
                     <span className="text-xs font-normal text-slate-400">· Đơn #{order.id}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
@@ -178,7 +178,7 @@ function OrderCard({ order, busy, onAct, onReview }) {
             <div className="divide-y divide-slate-50">
                 {order.items?.map((item) => (
                     <Link key={item.id} to={`/product/${item.variant?.product?.slug}`} className="flex gap-4 px-5 py-4 hover:bg-slate-50/70">
-                        <img src={imageUrl(item.variant?.product?.image)} alt="" className="w-20 h-20 rounded-xl object-cover border border-slate-100 bg-slate-50" />
+                        <img src={imageUrl(item.variant?.product?.image)} alt="" className="w-20 h-24 object-cover bg-slate-100" />
                         <div className="flex-1 min-w-0">
                             <p className="font-semibold text-slate-900 line-clamp-2">{item.variant?.product?.name}</p>
                             <p className="mt-1 text-xs text-slate-500">Phân loại: {colorName(item.variant?.color)}, size {item.variant?.size}</p>
@@ -190,7 +190,7 @@ function OrderCard({ order, busy, onAct, onReview }) {
                                 </p>
                             )}
                         </div>
-                        <p className="font-semibold text-blue-600 whitespace-nowrap">{formatPrice(item.price)}</p>
+                        <p className="font-semibold text-black whitespace-nowrap">{formatPrice(item.price)}</p>
                     </Link>
                 ))}
             </div>
@@ -198,16 +198,19 @@ function OrderCard({ order, busy, onAct, onReview }) {
             {open && <OrderDetail order={order} />}
 
             {/* Chân thẻ: tổng tiền + thao tác */}
-            <div className="px-5 py-4 bg-gradient-to-b from-white to-blue-50/40 border-t border-slate-100">
+            <div className="px-5 py-4 bg-white border-t border-slate-200">
                 {Number(order.discount) > 0 && (
                     <p className="text-right text-sm text-green-600 mb-1">Đã giảm {formatPrice(order.discount)} với mã <b>{order.coupon_code}</b></p>
                 )}
+                {Number(order.shipping_fee) > 0 && (
+                    <p className="text-right text-sm text-slate-500 mb-1">Phí giao hàng {formatPrice(order.shipping_fee)}</p>
+                )}
                 <div className="flex items-center justify-end gap-2 mb-4 text-sm">
                     <span className="text-slate-500">Thành tiền:</span>
-                    <span className="text-2xl font-black text-blue-600">{formatPrice(order.total_price)}</span>
+                    <span className="text-2xl font-semibold text-black">{formatPrice(order.total_price)}</span>
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-3">
-                    <button onClick={() => setOpen(!open)} className="mr-auto flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600">
+                    <button onClick={() => setOpen(!open)} className="mr-auto flex items-center gap-1 text-sm text-slate-500 hover:text-black">
                         {open ? 'Ẩn chi tiết' : 'Xem chi tiết'} <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                     </button>
 

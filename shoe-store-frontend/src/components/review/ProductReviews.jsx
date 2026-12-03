@@ -36,23 +36,23 @@ export default function ProductReviews({ productId, onSummary }) {
 
     const summary = data?.summary;
     const pick = (patch) => setQuery({ star: null, filter: null, ...patch, page: 1 });
-    const filterBtn = (active) => `px-4 py-2 rounded-lg border text-sm transition-colors ${active ? 'border-blue-600 text-blue-600 bg-white' : 'border-slate-200 bg-white text-slate-700 hover:border-blue-300'}`;
+    const filterBtn = (active) => `px-4 py-2 rounded-lg border text-sm transition-colors ${active ? 'border-black text-black bg-white' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400'}`;
 
     return (
         <section id="reviews" className="scroll-mt-28">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h2 className="text-lg font-black uppercase tracking-wide">Đánh giá sản phẩm</h2>
                 {pendingOrder && (
-                    <Link to={`/orders/${pendingOrder}/review`} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 shadow-lg shadow-blue-100">
+                    <Link to={`/orders/${pendingOrder}/review`} className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-black text-white text-sm font-bold hover:bg-orange-600 shadow-lg shadow-blue-100">
                         <PenLine size={16} /> Đánh giá sản phẩm
                     </Link>
                 )}
             </div>
 
             {summary && (
-                <div className="flex flex-col md:flex-row md:items-center gap-6 p-6 rounded-2xl bg-blue-50/60 border border-blue-100 mb-6">
+                <div className="flex flex-col md:flex-row md:items-center gap-6 p-6 rounded-none bg-slate-50 border border-slate-400 mb-6">
                     <div className="text-center md:w-40 shrink-0">
-                        <p className="text-blue-600"><span className="text-4xl font-black">{summary.total ? summary.average.toFixed(1) : '0'}</span> <span className="text-lg">trên 5</span></p>
+                        <p className="text-black"><span className="text-4xl font-black">{summary.total ? summary.average.toFixed(1) : '0'}</span> <span className="text-lg">trên 5</span></p>
                         <StarRating value={summary.average} size={20} />
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -67,7 +67,7 @@ export default function ProductReviews({ productId, onSummary }) {
             )}
 
             {loading && !data ? (
-                <div className="py-16 flex justify-center"><Loader2 className="animate-spin text-blue-600" /></div>
+                <div className="py-16 flex justify-center"><Loader2 className="animate-spin text-black" /></div>
             ) : data?.items.length ? (
                 <div className={`divide-y divide-slate-100 transition-opacity ${loading ? 'opacity-50' : ''}`}>
                     {data.items.map((r) => <ReviewItem key={r.id} review={r} />)}
@@ -96,7 +96,7 @@ function ReviewItem({ review }) {
         <article className="flex gap-4 py-6">
             {review.avatar
                 ? <img src={imageUrl(review.avatar)} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
-                : <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-orange-500 text-white flex items-center justify-center font-bold shrink-0">{review.author[0]?.toUpperCase()}</div>}
+                : <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold shrink-0">{review.author[0]?.toUpperCase()}</div>}
             <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">{review.author}</p>
                 <StarRating value={review.rating} size={13} />
@@ -119,12 +119,12 @@ function ReviewItem({ review }) {
                     <>
                         <div className="flex flex-wrap gap-2 mt-3">
                             {review.images.map((src) => (
-                                <button key={src} onClick={() => setZoom(zoom === src ? null : src)} className={`w-20 h-20 rounded-lg overflow-hidden border-2 ${zoom === src ? 'border-blue-500' : 'border-transparent'}`}>
+                                <button key={src} onClick={() => setZoom(zoom === src ? null : src)} className={`w-20 h-20 rounded-lg overflow-hidden border-2 ${zoom === src ? 'border-black' : 'border-transparent'}`}>
                                     <img src={imageUrl(src)} alt="Ảnh đánh giá" className="w-full h-full object-cover" />
                                 </button>
                             ))}
                         </div>
-                        {zoom && <img src={imageUrl(zoom)} alt="Ảnh đánh giá phóng to" onClick={() => setZoom(null)} className="page-enter mt-3 max-h-96 rounded-xl cursor-zoom-out" />}
+                        {zoom && <img src={imageUrl(zoom)} alt="Ảnh đánh giá phóng to" onClick={() => setZoom(null)} className="page-enter mt-3 max-h-96 rounded-full cursor-zoom-out" />}
                     </>
                 )}
             </div>

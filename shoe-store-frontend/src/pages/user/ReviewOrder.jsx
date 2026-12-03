@@ -78,7 +78,7 @@ export default function ReviewOrder() {
 
     if (!order) return (
         <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
-            {error ? <><p className="text-rose-600 font-semibold">{error}</p><Link to="/my-orders" className="text-blue-600 font-bold hover:underline">Về đơn mua</Link></> : <Loader2 className="animate-spin text-blue-600" size={36} />}
+            {error ? <><p className="text-rose-600 font-semibold">{error}</p><Link to="/my-orders" className="text-black font-bold hover:underline">Về đơn mua</Link></> : <Loader2 className="animate-spin text-black" size={36} />}
         </div>
     );
 
@@ -86,9 +86,9 @@ export default function ReviewOrder() {
 
     return (
         <div className="max-w-3xl mx-auto px-4 py-8">
-            <button onClick={() => navigate(-1)} className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-blue-600"><ArrowLeft size={16} /> Trở lại</button>
+            <button onClick={() => navigate(-1)} className="mb-4 flex items-center gap-1 text-sm text-slate-500 hover:text-black"><ArrowLeft size={16} /> Trở lại</button>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="bg-white border border-slate-300 overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100">
                     <h1 className="text-xl font-bold">Đánh giá sản phẩm</h1>
                     <p className="text-sm text-slate-500 flex items-center gap-1 mt-0.5"><Store size={14} /> {BRAND.name} · Đơn #{order.id}</p>
@@ -111,12 +111,12 @@ export default function ReviewOrder() {
                     ))}
                 </div>
 
-                {error && <p role="alert" className="mx-6 mb-4 p-3 rounded-xl bg-rose-50 text-rose-700 text-sm font-semibold">{error}</p>}
+                {error && <p role="alert" className="mx-6 mb-4 p-3 rounded-none bg-rose-50 text-rose-700 text-sm font-semibold">{error}</p>}
 
                 <div className="sticky bottom-0 flex justify-end gap-3 px-6 py-4 bg-white border-t border-slate-100">
-                    <button onClick={() => navigate('/my-orders?tab=delivered')} className="px-8 py-3 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100">TRỞ LẠI</button>
+                    <button onClick={() => navigate('/my-orders?tab=delivered')} className="px-8 py-3 rounded-full text-sm font-bold text-slate-600 hover:bg-slate-100">TRỞ LẠI</button>
                     {pending > 0 && (
-                        <button onClick={submit} disabled={saving} className="min-w-[150px] px-8 py-3 rounded-xl text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 flex items-center justify-center gap-2">
+                        <button onClick={submit} disabled={saving} className="min-w-[150px] px-8 py-3 rounded-full text-sm font-semibold uppercase text-white bg-black hover:bg-orange-600 disabled:opacity-60 flex items-center justify-center gap-2">
                             {saving ? <Loader2 size={18} className="animate-spin" /> : 'HOÀN THÀNH'}
                         </button>
                     )}
@@ -156,13 +156,13 @@ function ReviewForm({ draft, tags, onChange }) {
             <div className="flex flex-wrap gap-2">
                 {tags.map((t) => (
                     <button key={t} type="button" onClick={() => toggleTag(t)}
-                        className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${draft.tags.includes(t) ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 text-slate-600 hover:border-blue-300'}`}>
+                        className={`px-3 py-1.5 rounded-full text-xs border transition-colors ${draft.tags.includes(t) ? 'border-black bg-slate-100 text-black' : 'border-slate-200 text-slate-600 hover:border-slate-400'}`}>
                         {t}
                     </button>
                 ))}
             </div>
 
-            <div className="rounded-xl bg-slate-50 p-4 space-y-2">
+            <div className="bg-slate-50 p-4 space-y-2">
                 {DETAIL_FIELDS.map((f) => (
                     <label key={f.key} className="flex items-center gap-2 text-sm border-b border-slate-200 pb-2">
                         <span className="text-slate-500 whitespace-nowrap">{f.label}:</span>
@@ -194,7 +194,7 @@ function ReviewForm({ draft, tags, onChange }) {
                     </div>
                 ))}
                 {draft.files.length < MAX_IMAGES && (
-                    <button type="button" onClick={() => fileInput.current?.click()} className="w-20 h-20 rounded-lg border-2 border-dashed border-blue-300 text-blue-600 flex flex-col items-center justify-center text-[11px] hover:bg-blue-50">
+                    <button type="button" onClick={() => fileInput.current?.click()} className="w-20 h-20 rounded-lg border-2 border-dashed border-slate-400 text-black flex flex-col items-center justify-center text-[11px] hover:bg-slate-100">
                         <Camera size={22} /> Thêm ảnh
                         <span className="text-slate-400">{draft.files.length}/{MAX_IMAGES}</span>
                     </button>
@@ -210,7 +210,7 @@ function ReviewForm({ draft, tags, onChange }) {
                 </span>
                 <span className="relative inline-flex">
                     <input type="checkbox" className="peer sr-only" checked={draft.showName} onChange={(e) => onChange({ showName: e.target.checked })} />
-                    <span className="w-11 h-6 rounded-full bg-slate-200 peer-checked:bg-blue-600 transition-colors" />
+                    <span className="w-11 h-6 rounded-full bg-slate-200 peer-checked:bg-black transition-colors" />
                     <span className="absolute left-0.5 top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
                 </span>
             </label>
@@ -220,13 +220,13 @@ function ReviewForm({ draft, tags, onChange }) {
 
 function ReviewedView({ review }) {
     return (
-        <div className="rounded-xl bg-emerald-50/50 border border-emerald-100 p-4 text-sm space-y-2">
+        <div className="bg-emerald-50/50 border border-emerald-100 p-4 text-sm space-y-2">
             <div className="flex items-center gap-2"><StarRating value={review.rating} /> <span className="font-semibold text-amber-500">{RATING_LABELS[review.rating]}</span> <span className="ml-auto text-xs text-emerald-600 font-semibold">Đã đánh giá</span></div>
             {Object.entries(review.details || {}).map(([k, v]) => (
                 <p key={k} className="text-slate-500">{DETAIL_FIELDS.find((f) => f.key === k)?.label}: <span className="text-slate-800">{v}</span></p>
             ))}
             {review.comment && <p className="text-slate-800 whitespace-pre-line">{review.comment}</p>}
-            {review.tags?.length > 0 && <p className="text-xs text-blue-600">{review.tags.join(' · ')}</p>}
+            {review.tags?.length > 0 && <p className="text-xs text-black">{review.tags.join(' · ')}</p>}
             {review.images?.length > 0 && (
                 <div className="flex gap-2 flex-wrap">{review.images.map((src) => <img key={src} src={imageUrl(src)} alt="" className="w-16 h-16 rounded-lg object-cover" />)}</div>
             )}
