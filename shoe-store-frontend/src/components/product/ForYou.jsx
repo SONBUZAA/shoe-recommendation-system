@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Sparkles } from 'lucide-react';
 import { API_URL } from '../../config/api';
 import Reveal from '../common/Reveal';
 import ProductCard from './ProductCard';
+import SectionHeading from '../common/SectionHeading';
 
 export default function ForYou() {
     const [items, setItems] = useState([]);
@@ -17,11 +17,9 @@ export default function ForYou() {
     if (items.length === 0) return null;
 
     return (
-        <section className="max-w-7xl mx-auto px-4 pt-20">
-            <h2 className="text-3xl md:text-4xl font-bold flex items-center gap-3 mb-8 border-b border-slate-300 pb-4">
-                <Sparkles className="text-orange-500" /> Dành riêng cho bạn
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="max-w-[1440px] mx-auto px-4 md:px-8 pt-16">
+            <SectionHeading title="Dành riêng cho bạn" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-10">
                 {items.map((item, i) => (
                     <Reveal key={item.id} delay={i * 80}>
                         <ProductCard product={item} note={item.reason} />
