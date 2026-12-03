@@ -17,7 +17,14 @@ const RecommendationList = ({ currentVariantId }) => {
                 setLoading(true);
                 // Gọi API lấy gợi ý
                 const res = await axios.get(`${API_URL}/behavior/recommendations/${currentVariantId}`);
-                setRecommendations(res.data.data);
+                // Gợi ý theo từng biến thể nên cùng một đôi giày có thể xuất hiện nhiều lần: giữ một mục cho mỗi sản phẩm
+                const seen = new Set();
+                setRecommendations(res.data.data.filter((r) => {
+                    const key = r.variant?.product?.slug;
+                    if (!key || seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                }));
             } catch (err) {
                 console.error("Lỗi API Recommendation:", err.message);
             } finally {
