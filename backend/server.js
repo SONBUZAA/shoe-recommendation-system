@@ -8,6 +8,11 @@ if (!process.env.JWT_SECRET) {
     process.exit(1);
 }
 
+if (process.env.JWT_SECRET.length < 32) {
+    console.error('JWT_SECRET quá ngắn: cần ít nhất 32 ký tự ngẫu nhiên (xem .env.example)');
+    process.exit(1);
+}
+
 const { sequelize } = require('./src/models');
 const ensureSchema = require('./src/config/ensureSchema');
 
