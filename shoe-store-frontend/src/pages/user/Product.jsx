@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { PackageOpen, ArrowUpDown, X } from 'lucide-react';
+import { PackageOpen, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { API_URL } from '../../config/api';
 import { BRANDS } from '../../config/brands';
@@ -77,84 +77,106 @@ const Product = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
+    const [filtersOpen, setFiltersOpen] = useState(false); // chỉ dùng trên điện thoại
+
+    const Filters = (
+        <div className="space-y-8 text-sm">
+            <div>
+                <p className="font-semibold uppercase mb-3">Thương hiệu</p>
+                <ul className="max-h-64 overflow-y-auto pr-2 space-y-1">
+                    {['', ...BRANDS].map((item) => (
+                        <li key={item || 'all'}>
+                            <button type="button" onClick={() => setParam({ brand: item })} aria-pressed={brand === item}
+                                className={`w-full text-left py-1.5 flex items-center gap-2 hover:underline underline-offset-4 ${brand === item ? 'font-semibold' : 'text-slate-600'}`}>
+                                <span className={`w-3.5 h-3.5 border ${brand === item ? 'bg-black border-black' : 'border-slate-400'}`} aria-hidden="true" />
+                                {item || 'Tất cả'}
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+            <div>
+                <p className="font-semibold uppercase mb-3">Khoảng giá</p>
+                <ul className="space-y-1">
+                    {PRICES.map((p) => {
+                        const active = minPrice === p.min && maxPrice === p.max;
+                        return (
+                            <li key={p.label}>
+                                <button type="button" aria-pressed={active} onClick={() => setParam(active ? { min: '', max: '' } : { min: p.min, max: p.max })}
+                                    className={`w-full text-left py-1.5 flex items-center gap-2 hover:underline underline-offset-4 ${active ? 'font-semibold' : 'text-slate-600'}`}>
+                                    <span className={`w-3.5 h-3.5 border ${active ? 'bg-black border-black' : 'border-slate-400'}`} aria-hidden="true" />
+                                    {p.label}
+                                </button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
+            <label className="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked={inStock} onChange={(e) => setParam({ stock: e.target.checked ? '1' : '' })} className="w-4 h-4 accent-black" />
+                <span className="font-semibold uppercase">Chỉ hiện còn hàng</span>
+            </label>
+            {hasFilter && (
+                <button type="button" onClick={() => setSearchParams({})} className="flex items-center gap-1.5 font-medium underline underline-offset-4 hover:text-orange-600">
+                    <X size={14} /> Xoá bộ lọc
+                </button>
+            )}
+        </div>
+    );
+
     return (
         <div className="min-h-screen pb-24">
-            <div className="bg-blue-900 text-white">
-                <div className="max-w-7xl mx-auto px-4 py-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-                    <div>
-                        <h1 key={brand} className="page-enter text-4xl md:text-6xl font-bold">{brand || 'Tất cả sản phẩm'}</h1>
-                        <p className="mt-2 text-blue-200">{loading ? 'Đang tải...' : searchTerm ? `${total} mẫu giày cho “${searchTerm}”` : `${total} mẫu giày`}</p>
-                    </div>
-                </div>
+            <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-10">
+                <h1 key={brand} className="page-enter text-3xl md:text-5xl font-semibold uppercase tracking-tight">{brand || 'Tất cả sản phẩm'}</h1>
+                <p className="mt-2 text-sm text-slate-600">{loading ? 'Đang tải...' : searchTerm ? `${total} mẫu giày cho “${searchTerm}”` : `${total} mẫu giày`}</p>
             </div>
 
             {aiQuery && <AIResults query={aiQuery} onClose={() => setParam({ ai: '' })} />}
 
-            {/* Lọc theo hãng, cuộn ngang trên màn hình nhỏ */}
-            <div className="max-w-7xl mx-auto px-4 mt-6 flex gap-2 overflow-x-auto md:flex-wrap pb-2">
-                {['', ...BRANDS].map((item) => (
-                    <button
-                        key={item || 'all'}
-                        type="button"
-                        onClick={() => setParam({ brand: item })}
-                        aria-pressed={brand === item}
-                        className={`shrink-0 px-5 py-2.5 rounded-full border text-sm font-bold transition-all active:scale-95 ${brand === item ? 'bg-blue-800 border-blue-800 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-blue-600'}`}
-                    >
-                        {item || 'Tất cả'}
+            <div className="max-w-[1440px] mx-auto px-4 md:px-8 mt-8 flex flex-col lg:flex-row gap-10">
+                {/* Bộ lọc: cột bên trái trên máy tính, nút bật tắt trên điện thoại */}
+                <aside className="lg:w-60 shrink-0" aria-label="Bộ lọc">
+                    <button type="button" onClick={() => setFiltersOpen(!filtersOpen)} aria-expanded={filtersOpen}
+                        className="lg:hidden w-full h-11 border border-black flex items-center justify-center gap-2 text-sm font-semibold uppercase">
+                        <SlidersHorizontal size={16} /> Bộ lọc {hasFilter && <span className="w-2 h-2 rounded-full bg-orange-600" />}
                     </button>
-                ))}
-            </div>
-
-            {/* Sắp xếp và lọc giá, lưu trên địa chỉ để chia sẻ hoặc quay lại đúng bộ lọc */}
-            <div className="max-w-7xl mx-auto px-4 mt-3 flex flex-wrap items-center gap-2">
-                <label className="flex items-center gap-2 text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-full pl-4 pr-2 py-1.5">
-                    <ArrowUpDown size={15} />
-                    <select value={sort} onChange={(e) => setParam({ sort: e.target.value })} aria-label="Sắp xếp" className="bg-transparent font-bold text-slate-900 outline-none cursor-pointer py-1">
-                        {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                    </select>
-                </label>
-                {PRICES.map((p) => {
-                    const active = minPrice === p.min && maxPrice === p.max;
-                    return (
-                        <button key={p.label} type="button" aria-pressed={active} onClick={() => setParam(active ? { min: '', max: '' } : { min: p.min, max: p.max })}
-                            className={`px-4 py-2 rounded-full border text-sm font-semibold transition-all active:scale-95 ${active ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-orange-400'}`}>
-                            {p.label}
-                        </button>
-                    );
-                })}
-                <label className="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 cursor-pointer">
-                    <input type="checkbox" checked={inStock} onChange={(e) => setParam({ stock: e.target.checked ? '1' : '' })} /> Còn hàng
-                </label>
-                {hasFilter && (
-                    <button type="button" onClick={() => setSearchParams({})} className="flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-red-600">
-                        <X size={14} /> Xoá bộ lọc
-                    </button>
-                )}
-            </div>
-
-            <div className="max-w-7xl mx-auto px-4 mt-6">
-                {loading ? (
-                    <ProductGridSkeleton count={PAGE_SIZE} />
-                ) : products.length > 0 ? (
-                    <>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            {products.map((product, i) => (
-                                <Reveal key={product.id} delay={(i % 4) * 70}>
-                                    <ProductCard product={product} />
-                                </Reveal>
-                            ))}
-                        </div>
-                        <div className="mt-12 flex justify-center">
-                            <Pagination currentPage={currentPage} totalPages={Math.ceil(total / PAGE_SIZE) || 1} onPageChange={changePage} />
-                        </div>
-                    </>
-                ) : (
-                    <div className="flex flex-col items-center py-24 text-slate-400">
-                        <PackageOpen size={56} strokeWidth={1} />
-                        <p className="mt-4 font-semibold">Không tìm thấy sản phẩm phù hợp</p>
-                        {hasFilter && <button type="button" onClick={() => setSearchParams({})} className="mt-3 text-sm font-bold text-blue-700 hover:underline">Xoá bộ lọc</button>}
+                    <div className={`${filtersOpen ? 'block' : 'hidden'} lg:block mt-4 lg:mt-0 lg:sticky lg:top-24`}>
+                        <p className="hidden lg:block font-semibold uppercase mb-6">Bộ lọc</p>
+                        {Filters}
                     </div>
-                )}
+                </aside>
+
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-end gap-3 pb-4 mb-6 border-b border-slate-200 text-sm">
+                        <label htmlFor="sort" className="text-slate-500">Sắp xếp</label>
+                        <select id="sort" value={sort} onChange={(e) => setParam({ sort: e.target.value })} className="border border-slate-300 h-10 px-3 font-medium outline-none focus:border-black bg-white">
+                            {SORTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                        </select>
+                    </div>
+
+                    {loading ? (
+                        <ProductGridSkeleton count={PAGE_SIZE} />
+                    ) : products.length > 0 ? (
+                        <>
+                            <div className="grid grid-cols-2 xl:grid-cols-3 gap-x-4 gap-y-10">
+                                {products.map((product, i) => (
+                                    <Reveal key={product.id} delay={(i % 3) * 70}>
+                                        <ProductCard product={product} />
+                                    </Reveal>
+                                ))}
+                            </div>
+                            <div className="mt-14 flex justify-center">
+                                <Pagination currentPage={currentPage} totalPages={Math.ceil(total / PAGE_SIZE) || 1} onPageChange={changePage} />
+                            </div>
+                        </>
+                    ) : (
+                        <div className="flex flex-col items-center py-24 text-slate-400">
+                            <PackageOpen size={56} strokeWidth={1} />
+                            <p className="mt-4 font-semibold">Không tìm thấy sản phẩm phù hợp</p>
+                            {hasFilter && <button type="button" onClick={() => setSearchParams({})} className="mt-3 text-sm font-semibold text-black underline underline-offset-4">Xoá bộ lọc</button>}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
