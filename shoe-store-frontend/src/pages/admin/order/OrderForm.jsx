@@ -11,6 +11,7 @@ const OrderForm = ({ initialData, onClose, onSuccess }) => {
 
     const statusOptions = [
         { id: 'pending', label: 'Chờ xử lý', desc: 'Đơn hàng mới chờ xác nhận', color: 'text-amber-500', bg: 'bg-amber-50' },
+        { id: 'paid', label: 'Đã thanh toán', desc: 'Đã nhận thanh toán online', color: 'text-teal-500', bg: 'bg-teal-50' },
         { id: 'confirmed', label: 'Xác nhận', desc: 'Đã kiểm tra thông tin', color: 'text-blue-500', bg: 'bg-blue-50' },
         { id: 'shipped', label: 'Giao hàng', desc: 'Đã bàn giao cho vận chuyển', color: 'text-indigo-500', bg: 'bg-indigo-50' },
         { id: 'delivered', label: 'Hoàn thành', desc: 'Khách đã nhận hàng', color: 'text-emerald-500', bg: 'bg-emerald-50' },

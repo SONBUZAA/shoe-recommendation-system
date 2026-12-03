@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import ForgotPassword from '../../components/common/ForgotPassword';
 import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
 import AuthShell from '../../components/common/AuthShell';
@@ -19,6 +20,7 @@ export default function AdminLogin() {
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [forgot, setForgot] = useState(false);
     // Trang quản trị khách đang muốn mở trước khi bị yêu cầu đăng nhập
     const from = location.state?.from?.pathname;
     const target = from?.startsWith('/admin') ? from : '/admin';
@@ -52,6 +54,14 @@ export default function AdminLogin() {
 
     return (
         <AuthShell badge="Khu vực quản trị" title="Xin chào, quản trị viên" subtitle="Quản lý sản phẩm, đơn hàng và xem phân tích bán hàng.">
+            {forgot ? (
+                <ForgotPassword
+                    initialEmail={form.email}
+                    onBack={() => setForgot(false)}
+                    onDone={(email, message) => { setForm({ email, password: '' }); setForgot(false); setError(message); }}
+                />
+            ) : (
+                <>
             <div className="text-center mb-6">
                 <ShieldCheck size={44} className="mx-auto text-fuchsia-600" />
                 <h2 className="mt-2 text-2xl font-bold">Đăng nhập quản trị</h2>
@@ -73,12 +83,15 @@ export default function AdminLogin() {
                         </button>
                     </span>
                 </label>
+                <button type="button" onClick={() => setForgot(true)} className="block ml-auto text-sm font-semibold text-fuchsia-600 hover:underline">Quên mật khẩu?</button>
                 <button type="submit" disabled={loading} className="auth-button">
                     {loading ? <Loader2 size={20} className="animate-spin" /> : 'Vào trang quản trị'}
                 </button>
             </form>
 
             <Link to="/" className="block text-center mt-4 text-sm text-slate-500 hover:text-fuchsia-600">Về cửa hàng</Link>
+                </>
+            )}
         </AuthShell>
     );
 }
