@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useState, useEffect } from 'react';
+import { useFallbackOnError } from '../../utils/fallbackImage';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, CreditCard } from 'lucide-react';
@@ -7,6 +8,7 @@ import toast, { Toaster } from 'react-hot-toast';
 import { useCart } from '../../context/CartContext';
 import { API_URL, SERVER_URL } from '../../config/api';
 import { colorName } from '../../utils/colorName';
+import { shippingFee, FREE_SHIPPING_FROM } from '../../utils/shipping';
 
 const Cart = () => {
     const { updateCartCount } = useCart();
@@ -110,6 +112,7 @@ const Cart = () => {
 
     const subtotal = cartData?.items?.reduce((sum, item) =>
         sum + (parseFloat(item.variant?.price || 0) * item.quantity), 0) || 0;
+    const fee = shippingFee(subtotal);
 
     if (loading) return (
         <div className="min-h-screen flex items-center justify-center">
@@ -166,7 +169,7 @@ const Cart = () => {
                                     src={item.variant?.product?.image?.startsWith('http') ? item.variant.product.image : `${BASE_URL}/${item.variant?.product?.image}`}
                                     className="w-full h-full object-cover transition-transform duration-700"
                                     alt="Product"
-                                    onError={(e) => e.target.src = 'https://via.placeholder.com/300x300?text=Sneaker'}
+                                    onError={useFallbackOnError}
                                 />
                                 <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-all"></div>
                             </div>
@@ -230,13 +233,18 @@ const Cart = () => {
                             </div>
                             <div className="flex justify-between items-center">
                                 <span className="text-slate-500 text-sm">Vận chuyển</span>
-                                <span className="text-green-700 font-semibold text-sm">Miễn phí</span>
+                                {fee === 0
+                                    ? <span className="text-green-700 font-semibold text-sm">Miễn phí</span>
+                                    : <span className="font-semibold">{formatPrice(fee)}</span>}
                             </div>
+                            {fee > 0 && (
+                                <p className="text-xs text-slate-500">Mua thêm {formatPrice(FREE_SHIPPING_FROM - subtotal)} để được miễn phí giao hàng</p>
+                            )}
                         </div>
 
                         <div className="mb-8">
                             <p className="text-slate-500 text-sm mb-1">Tổng cộng</p>
-                            <p className="text-3xl font-semibold">{formatPrice(subtotal)}</p>
+                            <p className="text-3xl font-semibold">{formatPrice(subtotal + fee)}</p>
                         </div>
 
                         <Link to="/checkout" className="block w-full h-14 leading-[3.5rem] rounded-full bg-black hover:bg-orange-600 text-white font-semibold uppercase text-sm tracking-wide transition-colors text-center">

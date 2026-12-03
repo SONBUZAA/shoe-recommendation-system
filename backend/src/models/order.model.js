@@ -23,6 +23,8 @@ const Order = sequelize.define('Order', {
     // Mã giảm giá đã dùng và số tiền được giảm (nghìn đồng); total_price là số phải trả
     coupon_code: { type: DataTypes.STRING(30) },
     discount: { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 },
+    // Phí giao hàng (nghìn đồng), đã nằm trong total_price
+    shipping_fee: { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 },
     // Vận chuyển: điền tự động khi trạng thái đổi sang shipped/delivered
     tracking_code: { type: DataTypes.STRING(20) },
     shipped_at: { type: DataTypes.DATE },

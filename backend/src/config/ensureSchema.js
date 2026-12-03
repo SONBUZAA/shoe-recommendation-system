@@ -12,6 +12,7 @@ module.exports = async function ensureSchema(sequelize) {
     await addIfMissing('orders', 'note', { type: DataTypes.TEXT });
     await addIfMissing('orders', 'coupon_code', { type: DataTypes.STRING(30) });
     await addIfMissing('orders', 'discount', { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 });
+    await addIfMissing('orders', 'shipping_fee', { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 });
     await addIfMissing('orders', 'tracking_code', { type: DataTypes.STRING(20) });
     await addIfMissing('orders', 'shipped_at', { type: DataTypes.DATE });
     await addIfMissing('orders', 'delivered_at', { type: DataTypes.DATE });

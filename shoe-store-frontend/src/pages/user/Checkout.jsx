@@ -8,6 +8,7 @@ import { useCart } from '../../context/CartContext';
 import { API_URL, SERVER_URL } from '../../config/api';
 import CouponBox from '../../components/product/CouponBox';
 import { useAddresses } from '../../hooks/useAddresses';
+import { shippingFee } from '../../utils/shipping';
 
 const Checkout = () => {
     const navigate = useNavigate();
@@ -119,7 +120,8 @@ const Checkout = () => {
     };
 
     const subtotal = cart?.items?.reduce((sum, item) => sum + (item.variant.price * item.quantity), 0) || 0;
-    const total = Math.max(subtotal - (coupon?.discount || 0), 0);
+    const fee = shippingFee(subtotal);
+    const total = Math.max(subtotal - (coupon?.discount || 0), 0) + fee;
     const formatPrice = (price) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price * 1000);
 
     if (loading) return (
@@ -269,7 +271,9 @@ const Checkout = () => {
                             )}
                             <div className="flex justify-between items-center text-slate-500">
                                 <span className="text-[10px] font-black uppercase tracking-widest">Phí giao hàng</span>
-                                <span className="text-green-600 font-black text-[10px] uppercase tracking-widest">Miễn phí</span>
+                                {fee === 0
+                                    ? <span className="text-green-600 font-black text-[10px] uppercase tracking-widest">Miễn phí</span>
+                                    : <span className="font-bold text-sm">{formatPrice(fee)}</span>}
                             </div>
                             <div className="flex justify-between items-end pt-4 border-t border-dashed border-slate-200">
                                 <span className="font-black uppercase tracking-tighter text-slate-900">Tổng cộng</span>

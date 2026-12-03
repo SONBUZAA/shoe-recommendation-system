@@ -5,7 +5,7 @@ const plain = (text) => String(text).toLowerCase().normalize('NFD').replace(/[̀
 const POLICIES = [
     { test: /doi tra|doi size|doi hang|tra hang|hoan tien/, answer: 'Cửa hàng đổi size trong 7 ngày.' },
     { test: /bao hanh/, answer: 'Giày được bảo hành 12 tháng.' },
-    { test: /giao hang|van chuyen|phi ship|\bship\b/, answer: 'Miễn phí giao hàng cho đơn từ 2 triệu đồng.' },
+    { test: /giao hang|van chuyen|phi ship|\bship\b/, answer: 'Miễn phí giao hàng cho đơn từ 2 triệu đồng, đơn dưới 2 triệu phí giao hàng 30.000đ.' },
     { test: /thanh toan|tra gop|chuyen khoan|\bcod\b|vnpay/, answer: 'Bạn có thể trả tiền khi nhận hàng (COD) hoặc thanh toán qua VNPAY.' },
     { test: /dia chi|cua hang o dau|gio mo cua|hotline|so dien thoai/, answer: 'Mình chưa có thông tin về địa chỉ, giờ mở cửa hay số điện thoại.' }
 ];

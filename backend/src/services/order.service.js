@@ -7,6 +7,7 @@ const getVnpayConfig = require('../config/vnpay');
 const { activeCampaign, priceFor } = require('./promotion.service');
 const { sendOrderEmail } = require('./orderMail.service');
 const CouponService = require('./coupon.service');
+const { shippingFee } = require('../config/shipping');
 
 // Hàm hỗ trợ sắp xếp và encode theo đúng chuẩn mẫu VNPAY
 function sortObject(obj) {
@@ -189,7 +190,8 @@ class OrderService {
 
             const order = await Order.create({
                 user_id: userId,
-                total_price: totalAmount - discount,
+                total_price: totalAmount - discount + shippingFee(totalAmount),
+                shipping_fee: shippingFee(totalAmount),
                 coupon_code: coupon?.code || null,
                 discount,
                 customer_name,
@@ -267,7 +269,8 @@ class OrderService {
 
             const order = await Order.create({
                 user_id: userId,
-                total_price: totalAmount - discount,
+                total_price: totalAmount - discount + shippingFee(totalAmount),
+                shipping_fee: shippingFee(totalAmount),
                 coupon_code: coupon?.code || null,
                 discount,
                 customer_name,
