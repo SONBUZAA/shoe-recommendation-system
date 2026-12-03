@@ -6,6 +6,7 @@ import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, CreditCard } from 'lucide-
 import toast, { Toaster } from 'react-hot-toast';
 import { useCart } from '../../context/CartContext';
 import { API_URL, SERVER_URL } from '../../config/api';
+import { colorName } from '../../utils/colorName';
 
 const Cart = () => {
     const { updateCartCount } = useCart();
@@ -38,6 +39,8 @@ const Cart = () => {
     // 2. Cập nhật số lượng
     const updateQuantity = async (itemId, newQuantity) => {
         if (newQuantity < 1) return;
+        const stock = cartData?.items?.find((i) => i.id === itemId)?.variant?.stock;
+        if (stock != null && newQuantity > stock) return toast.error(`Chỉ còn ${stock} đôi trong kho`);
         try {
             await axios.put(`${API_URL}/cart/item/${itemId}`,
                 { quantity: newQuantity },
@@ -179,7 +182,7 @@ const Cart = () => {
                                             <span className="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-black uppercase tracking-widest text-slate-500">Size: {item.variant?.size}</span>
                                             <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-lg">
                                                 <div className="w-2 h-2 rounded-full shadow-sm" style={{ backgroundColor: item.variant?.color }}></div>
-                                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{item.variant?.color}</span>
+                                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">{colorName(item.variant?.color)}</span>
                                             </div>
                                         </div>
                                     </div>
@@ -190,10 +193,15 @@ const Cart = () => {
 
                                 <div className="flex justify-between items-end mt-auto pt-6">
                                     {/* Bộ tăng giảm số lượng */}
+                                    <div>
                                     <div className="flex items-center gap-6 bg-slate-50 px-4 py-2 rounded-2xl border border-slate-100">
-                                        <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="text-slate-400 hover:text-black transition-colors"><Minus size={16} /></button>
+                                        <button onClick={() => updateQuantity(item.id, item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Giảm số lượng" className="text-slate-400 hover:text-black transition-colors disabled:opacity-30 disabled:hover:text-slate-400"><Minus size={16} /></button>
                                         <span className="text-lg font-black w-4 text-center">{item.quantity}</span>
-                                        <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="text-slate-400 hover:text-black transition-colors"><Plus size={16} /></button>
+                                        <button onClick={() => updateQuantity(item.id, item.quantity + 1)} disabled={item.variant?.stock != null && item.quantity >= item.variant.stock} aria-label="Tăng số lượng" className="text-slate-400 hover:text-black transition-colors disabled:opacity-30 disabled:hover:text-slate-400"><Plus size={16} /></button>
+                                    </div>
+                                        {item.variant?.stock != null && item.variant.stock <= 5 && (
+                                            <span className="block mt-1.5 text-xs font-bold text-orange-600">{item.variant.stock === 0 ? 'Hết hàng' : `Chỉ còn ${item.variant.stock}`}</span>
+                                        )}
                                     </div>
                                     <div className="text-right">
                                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Thành tiền</p>

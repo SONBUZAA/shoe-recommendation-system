@@ -95,7 +95,7 @@ class CartService {
                         {
                             model: ProductVariant,
                             as: 'variant',
-                            attributes: ['size', 'color', 'price'],
+                            attributes: ['size', 'color', 'price', 'stock'],
                             include: [
                                 {
                                     model: Product,
