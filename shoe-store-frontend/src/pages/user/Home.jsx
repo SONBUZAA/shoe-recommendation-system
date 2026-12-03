@@ -77,7 +77,7 @@ const Home = () => {
             <section className="max-w-7xl mx-auto px-4 pt-8 grid lg:grid-cols-12 gap-4">
                 <div className="lg:col-span-7 bg-blue-900 text-white rounded-3xl p-8 md:p-14 flex flex-col justify-between gap-10">
                     <p className="text-blue-200 text-sm font-semibold">{BRAND.tagline}</p>
-                    <h1 className="text-5xl md:text-7xl font-bold leading-[1.05]">
+                    <h1 className="text-4xl md:text-6xl font-bold">
                         Đôi giày hợp bạn,<br />
                         <span className="text-orange-300">không cần giống ai.</span>
                     </h1>

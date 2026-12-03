@@ -181,7 +181,7 @@ const ProductDetail = () => {
                                 }}
                             />
                         </div>
-                        <h1 className="text-5xl lg:text-6xl font-black text-slate-900 uppercase italic tracking-tighter leading-[0.9] mb-6">
+                        <h1 className="text-4xl lg:text-5xl font-black text-slate-900 uppercase italic tracking-tighter leading-[0.9] mb-6">
                             {product.name}
                         </h1>
                         {reviewSummary?.total > 0 && (

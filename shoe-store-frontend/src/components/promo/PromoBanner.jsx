@@ -81,7 +81,7 @@ export default function PromoBanner() {
                 </div>
 
                 {products.length > 0 && (
-                    <div className="mt-8 flex gap-4 overflow-x-auto pb-2">
+                    <div className="mt-8 flex gap-4 overflow-x-auto pb-3 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.35)_transparent]">
                         {products.map((p) => (
                             <Link key={p.id} to={`/product/${p.slug}`} className="shrink-0 w-48 bg-white text-slate-900 rounded-2xl p-3">
                                 <div className="aspect-square rounded-xl overflow-hidden bg-slate-100">

@@ -3,7 +3,7 @@
 /* Bảng màu và font riêng: ghi đè màu mặc định của Tailwind nên áp dụng cho mọi trang */
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+  --font-display: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
   --color-black: #14201a;
   --color-blue-50: #eef7f2;
   --color-blue-100: #d6ede0;
@@ -195,3 +195,16 @@ a:hover .logo-mark { transform: rotate(-8deg) scale(1.1); }
 @media (prefers-reduced-motion: reduce) {
   .logo-mark { transition: none; }
 }
+
+/* Ẩn thanh cuộn ngang (các tab lọc cuộn bằng vuốt/chạm) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Chữ tiếng Việt có nhiều dấu: weight 900, viết hoa và co chữ quá chặt làm dấu dính nhau, nhìn rối.
+   Hạ bớt độ đậm, nới khoảng cách chữ, bỏ hiệu ứng in nghiêng để giao diện gọn và dễ đọc hơn. */
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-feature-settings: 'kern'; }
+.font-black { font-weight: 800; }
+.tracking-tighter { letter-spacing: -0.015em; }
+.tracking-tight { letter-spacing: -0.005em; }
+.uppercase.tracking-widest, .uppercase.tracking-\[0\.2em\], .uppercase.tracking-\[0\.3em\] { letter-spacing: 0.08em; }
+h1, h2, h3 { line-height: 1.2; }
