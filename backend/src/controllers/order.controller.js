@@ -1,5 +1,6 @@
 const OrderService = require('../services/order.service');
-const { Order, User, OrderItem, ProductVariant, Product } = require('../models');
+const { notifyStatusChange } = require('../services/orderMail.service');
+const { Order, User, OrderItem, ProductVariant, Product, Review } = require('../models');
 
 class OrderController {
     // ==========================================
@@ -81,11 +82,14 @@ class OrderController {
                 include: [{
                     model: OrderItem,
                     as: 'items',
-                    include: [{
-                        model: ProductVariant,
-                        as: 'variant',
-                        include: [{ model: Product, as: 'product' }]
-                    }]
+                    include: [
+                        {
+                            model: ProductVariant,
+                            as: 'variant',
+                            include: [{ model: Product, as: 'product', attributes: ['id', 'name', 'slug', 'image'] }]
+                        },
+                        { model: Review, as: 'review', attributes: ['id', 'rating'] }
+                    ]
                 }],
                 order: [['createdAt', 'DESC']]
             });
@@ -104,9 +108,11 @@ class OrderController {
                 return res.status(400).json({ success: false, message: 'Trạng thái không hợp lệ' });
             }
 
+            let before;
             const order = await Order.sequelize.transaction(async (t) => {
                 const found = await Order.findByPk(id, { transaction: t, lock: t.LOCK.UPDATE });
                 if (!found) return null;
+                before = found.status;
                 if (found.status === 'cancelled' && status !== 'cancelled') {
                     throw Object.assign(new Error('Đơn đã huỷ, không thể mở lại'), { status: 400 });
                 }
@@ -119,8 +125,66 @@ class OrderController {
                 return found.update({ status }, { transaction: t });
             });
             if (!order) return res.status(404).json({ success: false, message: 'Không tìm thấy đơn hàng' });
+            notifyStatusChange(order.id, before, order.status);
 
             res.status(200).json({ success: true, message: 'Cập nhật thành công', data: order });
+        } catch (error) {
+            res.status(error.status || 500).json({ success: false, message: error.message });
+        }
+    }
+
+    async payAgain(req, res) {
+        try {
+            const ipAddress = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+            res.json({ success: true, ...(await OrderService.retryPayment(req.user.id, req.params.id, ipAddress)) });
+        } catch (error) {
+            res.status(error.status || 500).json({ success: false, message: error.message });
+        }
+    }
+
+    async confirmReceived(req, res) {
+        try {
+            res.json({ success: true, data: await OrderService.confirmReceived(req.user.id, req.params.id) });
+        } catch (error) {
+            res.status(error.status || 500).json({ success: false, message: error.message });
+        }
+    }
+
+    async cancelMine(req, res) {
+        try {
+            res.json({ success: true, data: await OrderService.cancelByCustomer(req.user.id, req.params.id) });
+        } catch (error) {
+            res.status(error.status || 500).json({ success: false, message: error.message });
+        }
+    }
+
+    // Giả lập vận chuyển cho khách thử trên máy: chuyển đơn của mình sang đang giao / đã giao
+    async simulateShipping(req, res) {
+        if (process.env.NODE_ENV === 'production') {
+            return res.status(404).json({ success: false, message: 'Không hỗ trợ' });
+        }
+        const { step } = req.body;
+        // Bước trước hợp lệ cho từng bước giả lập
+        const from = { shipped: ['pending', 'paid', 'confirmed'], delivered: ['shipped'] }[step];
+        if (!from) return res.status(400).json({ success: false, message: 'Bước không hợp lệ' });
+
+        try {
+            let before;
+            const order = await Order.sequelize.transaction(async (t) => {
+                const found = await Order.findOne({ where: { id: req.params.id, user_id: req.user.id }, transaction: t, lock: t.LOCK.UPDATE });
+                if (!found) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+                if (!from.includes(found.status)) {
+                    throw Object.assign(new Error(step === 'shipped' ? 'Đơn này không thể chuyển sang đang giao' : 'Đơn phải đang giao mới giao thành công được'), { status: 400 });
+                }
+                // Đơn VNPAY chưa trả tiền thì chưa giao
+                if (found.payment_method === 'VNPAY' && found.status === 'pending') {
+                    throw Object.assign(new Error('Đơn VNPAY chưa thanh toán'), { status: 400 });
+                }
+                before = found.status;
+                return found.update({ status: step }, { transaction: t });
+            });
+            notifyStatusChange(order.id, before, order.status);
+            res.json({ success: true, data: order });
         } catch (error) {
             res.status(error.status || 500).json({ success: false, message: error.message });
         }

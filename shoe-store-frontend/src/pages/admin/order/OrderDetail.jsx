@@ -12,7 +12,7 @@ const OrderDetail = ({ order, onClose }) => {
         const colors = {
             pending: 'bg-amber-100 text-amber-600',
             confirmed: 'bg-blue-100 text-blue-600',
-            shipping: 'bg-purple-100 text-purple-600',
+            shipped: 'bg-purple-100 text-purple-600',
             delivered: 'bg-emerald-100 text-emerald-600',
             cancelled: 'bg-red-100 text-red-600',
         };

@@ -14,6 +14,7 @@ const ProfilePage = lazy(() => import('./pages/user/Profile'));
 const Cart = lazy(() => import('./pages/user/Cart'));
 const Checkout = lazy(() => import('./pages/user/Checkout'));
 const MyOrders = lazy(() => import('./pages/user/MyOrders'));
+const ReviewOrder = lazy(() => import('./pages/user/ReviewOrder'));
 const VNPAYReturn = lazy(() => import('./pages/user/VNPAYReturn'));
 const PaymentResult = lazy(() => import('./pages/user/PaymentResult'));
 const Collections = lazy(() => import('./pages/user/Collections'));
@@ -46,6 +47,7 @@ function App() {
           <Route path='cart' element={<ProtectedRoute><Cart /></ProtectedRoute>} />
           <Route path='checkout' element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
           <Route path='my-orders' element={<ProtectedRoute><MyOrders /></ProtectedRoute>} />
+          <Route path='orders/:id/review' element={<ProtectedRoute><ReviewOrder /></ProtectedRoute>} />
         </Route>
 
         {/* ROUTES ADMIN: Chỉ dành cho role 'admin' */}

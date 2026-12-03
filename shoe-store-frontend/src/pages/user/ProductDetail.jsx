@@ -10,6 +10,8 @@ import SizeAdvisor from '../../components/product/SizeAdvisor';
 import WishlistButton from '../../components/product/WishlistButton';
 import PriceTag from '../../components/product/PriceTag';
 import { colorName } from '../../utils/colorName';
+import ProductReviews from '../../components/review/ProductReviews';
+import StarRating from '../../components/review/StarRating';
 import { API_URL, SERVER_URL } from '../../config/api';
 
 const ProductDetail = () => {
@@ -28,6 +30,12 @@ const ProductDetail = () => {
     const [selectedColor, setSelectedColor] = useState(null);
     const [selectedSize, setSelectedSize] = useState(null);
     const [currentVariant, setCurrentVariant] = useState(null);
+    const [tab, setTab] = useState(() => (window.location.hash === '#reviews' ? 'reviews' : 'description'));
+    const [reviewSummary, setReviewSummary] = useState(null);
+    const openReviews = () => {
+        setTab('reviews');
+        document.getElementById('product-tabs')?.scrollIntoView({ behavior: 'smooth' });
+    };
 
     // 1. Lấy chi tiết sản phẩm
     useEffect(() => {
@@ -176,6 +184,14 @@ const ProductDetail = () => {
                         <h1 className="text-5xl lg:text-6xl font-black text-slate-900 uppercase italic tracking-tighter leading-[0.9] mb-6">
                             {product.name}
                         </h1>
+                        {reviewSummary?.total > 0 && (
+                            <button onClick={openReviews} className="-mt-2 mb-5 flex items-center gap-2 text-sm text-slate-500 hover:text-fuchsia-600">
+                                <span className="font-bold text-amber-500 underline underline-offset-4">{reviewSummary.average.toFixed(1)}</span>
+                                <StarRating value={reviewSummary.average} size={15} />
+                                <span className="text-slate-300">|</span>
+                                <span><b className="text-slate-800 underline underline-offset-4">{reviewSummary.total}</b> đánh giá</span>
+                            </button>
+                        )}
                         <div className="flex items-center gap-4">
                             <PriceTag
                                 price={(currentVariant || product.variants[0])?.price}
@@ -288,16 +304,27 @@ const ProductDetail = () => {
                 </div>
             </div>
 
-            {/* Content Tabs/Description */}
-            <div className="mt-32">
+            {/* Mô tả / Đánh giá */}
+            <div className="mt-32" id="product-tabs">
                 <div className="flex gap-12 border-b border-slate-100 mb-12">
-                    <button className="pb-6 border-b-2 border-slate-900 text-[11px] font-black uppercase tracking-[0.3em]">Mô tả chi tiết</button>
-                    <button className="pb-6 text-slate-400 text-[11px] font-black uppercase tracking-[0.3em] hover:text-slate-900 transition-colors">Đánh giá (0)</button>
+                    {[['description', 'Mô tả chi tiết'], ['reviews', `Đánh giá (${reviewSummary?.total ?? 0})`]].map(([key, label]) => (
+                        <button
+                            key={key}
+                            onClick={() => setTab(key)}
+                            className={`pb-6 -mb-px border-b-2 text-[11px] font-black uppercase tracking-[0.3em] transition-colors ${tab === key ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-400 hover:text-slate-900'}`}
+                        >
+                            {label}
+                        </button>
+                    ))}
                 </div>
-                <div className="max-w-4xl">
+                <div className={tab === 'description' ? 'max-w-4xl' : 'hidden'}>
                     <div className="text-slate-500 leading-loose text-sm font-medium whitespace-pre-line bg-white rounded-2rem">
                         {product.description}
                     </div>
+                </div>
+                {/* Luôn gắn để lấy số đánh giá cho tab, chỉ ẩn khi xem mô tả */}
+                <div className={tab === 'reviews' ? 'page-enter max-w-5xl' : 'hidden'}>
+                    <ProductReviews productId={product.id} onSummary={setReviewSummary} />
                 </div>
 
                 {/* HỆ THỐNG GỢI Ý - Truyền variant ID hiện tại */}

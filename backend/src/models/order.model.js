@@ -19,11 +19,26 @@ const Order = sequelize.define('Order', {
     status: {
         type: DataTypes.ENUM('pending', 'paid', 'confirmed', 'shipped', 'delivered', 'cancelled'),
         defaultValue: 'pending'
-    }
+    },
+    // Vận chuyển: điền tự động khi trạng thái đổi sang shipped/delivered
+    tracking_code: { type: DataTypes.STRING(20) },
+    shipped_at: { type: DataTypes.DATE },
+    delivered_at: { type: DataTypes.DATE }
 }, {
     tableName: 'orders',
     underscored: true,
-    timestamps: true
+    timestamps: true,
+    hooks: {
+        beforeSave(order) {
+            if (!order.changed('status')) return;
+            const now = new Date();
+            if (['shipped', 'delivered'].includes(order.status)) {
+                if (!order.shipped_at) order.shipped_at = now;
+                if (!order.tracking_code) order.tracking_code = `LTD${String(order.id).padStart(5, '0')}${Math.floor(Math.random() * 900 + 100)}`;
+            }
+            if (order.status === 'delivered' && !order.delivered_at) order.delivered_at = now;
+        }
+    }
 });
 
 module.exports = Order;

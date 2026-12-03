@@ -1,4 +1,5 @@
 const AuthService = require('../services/auth.service');
+const PasswordReset = require('../services/passwordReset.service');
 
 class AuthController {
     async login(req, res) {
@@ -32,6 +33,25 @@ class AuthController {
                 success: false,
                 message: error.message
             });
+        }
+    }
+
+    async forgotPassword(req, res) {
+        try {
+            const data = await PasswordReset.requestReset(req.body.email);
+            res.json({ success: true, ...data });
+        } catch (error) {
+            res.status(400).json({ success: false, message: error.message });
+        }
+    }
+
+    async resetPassword(req, res) {
+        try {
+            const { email, code, password } = req.body;
+            const data = await PasswordReset.resetPassword(email, code, password);
+            res.json({ success: true, ...data });
+        } catch (error) {
+            res.status(400).json({ success: false, message: error.message });
         }
     }
 

@@ -1,5 +1,5 @@
 module.exports = (db) => {
-    const { Role, User, Product, ProductVariant, Cart, CartItem, Order, OrderItem, UserBehavior } = db;
+    const { Role, User, Product, ProductVariant, Cart, CartItem, Order, OrderItem, UserBehavior, Review } = db;
 
     /**
      * Hàm helper để tạo cấu hình quan hệ đồng nhất
@@ -70,6 +70,14 @@ module.exports = (db) => {
 
     ProductVariant.hasMany(UserBehavior, config('variant_id', 'behaviors'));
     UserBehavior.belongsTo(ProductVariant, config('variant_id', 'variant'));
+
+    // 10. ĐÁNH GIÁ SẢN PHẨM
+    User.hasMany(Review, config('user_id', 'reviews'));
+    Review.belongsTo(User, config('user_id', 'user'));
+    Product.hasMany(Review, config('product_id', 'reviews'));
+    Review.belongsTo(Product, config('product_id', 'product'));
+    OrderItem.hasOne(Review, config('order_item_id', 'review'));
+    Review.belongsTo(OrderItem, config('order_item_id', 'orderItem'));
 
     console.log('✔ All relationships initialized successfully');
 };

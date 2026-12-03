@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axiosClient from '../api/axiosClient';
 import AuthShell from '../components/common/AuthShell';
+import ForgotPassword from '../components/common/ForgotPassword';
 import {
     Mail, Lock, ArrowRight, Loader2,
     Eye, EyeOff, UserPlus,
@@ -104,6 +105,16 @@ export default function Auth({ onLoginSuccess }) {
                     <h2 className="mt-6 text-2xl font-bold">Đăng nhập thành công!</h2>
                     <p className="mt-2 text-slate-500">Đang đưa bạn đến cửa hàng...</p>
                 </div>
+            ) : mode === 'forgot' ? (
+                <ForgotPassword
+                    initialEmail={formData.email}
+                    onBack={() => switchMode('login')}
+                    onDone={(email, message) => {
+                        setFormData({ ...formData, email, password: '' });
+                        setMode('login');
+                        setError(message);
+                    }}
+                />
             ) : (
                 <>
                     {/* Chuyển giữa đăng nhập và đăng ký, nền trượt theo tab đang chọn */}
@@ -162,7 +173,7 @@ export default function Auth({ onLoginSuccess }) {
                                     <input type="checkbox" className="w-4 h-4 accent-fuchsia-600" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
                                     Lưu thông tin
                                 </label>
-                                <button type="button" className="text-sm font-semibold text-fuchsia-600 hover:underline">Quên mật khẩu?</button>
+                                <button type="button" onClick={() => switchMode('forgot')} className="text-sm font-semibold text-fuchsia-600 hover:underline">Quên mật khẩu?</button>
                             </div>
                         )}
 

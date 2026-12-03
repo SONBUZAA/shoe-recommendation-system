@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const queryString = require('qs');
 const getVnpayConfig = require('../config/vnpay');
 const { activeCampaign, priceFor } = require('./promotion.service');
+const { sendOrderEmail } = require('./orderMail.service');
 
 // Hàm hỗ trợ sắp xếp và encode theo đúng chuẩn mẫu VNPAY
 function sortObject(obj) {
@@ -196,6 +197,7 @@ class OrderService {
 
             await CartItem.destroy({ where: { cart_id: cart.id }, transaction: t });
             await t.commit();
+            sendOrderEmail(order.id); // chạy nền, không bắt khách chờ gửi thư
             return order;
         } catch (error) {
             await t.rollback();
@@ -264,39 +266,78 @@ class OrderService {
             await CartItem.destroy({ where: { cart_id: cart.id }, transaction: t });
             await t.commit();
 
-            // CẤU CẤU HÌNH VNPAY
-            process.env.TZ = 'Asia/Ho_Chi_Minh';
-            const createDate = moment().format('YYYYMMDDHHmmss');
-            const { tmnCode, secretKey, url: vnpUrl, returnUrl } = vnpay;
-
-            let vnp_Params = {
-                'vnp_Version': '2.1.0',
-                'vnp_Command': 'pay',
-                'vnp_TmnCode': tmnCode,
-                'vnp_Locale': 'vn',
-                'vnp_CurrCode': 'VND',
-                'vnp_TxnRef': order.id.toString(),
-                'vnp_OrderInfo': 'Thanh toan cho ma GD:' + order.id,
-                'vnp_OrderType': 'other',
-                'vnp_Amount': Math.round(totalAmount * 1000 * 100),
-                'vnp_ReturnUrl': returnUrl,
-                'vnp_IpAddr': ipAddress === '::1' ? '127.0.0.1' : String(ipAddress).split(',')[0].replace('::ffff:', ''),
-                'vnp_CreateDate': createDate
-            };
-
-            vnp_Params = sortObject(vnp_Params);
-            const signData = queryString.stringify(vnp_Params, { encode: false });
-            const hmac = crypto.createHmac("sha512", secretKey);
-            const signed = hmac.update(Buffer.from(signData, 'utf-8')).digest("hex");
-            vnp_Params['vnp_SecureHash'] = signed;
-
-            const paymentUrl = vnpUrl + '?' + queryString.stringify(vnp_Params, { encode: false });
-            return { paymentUrl };
-
+            return { paymentUrl: OrderService.buildPaymentUrl(vnpay, order, ipAddress) };
         } catch (error) {
             if (!t.finished) await t.rollback();
             throw error;
         }
+    }
+
+    // Tạo link thanh toán VNPAY cho một đơn. Mã giao dịch = "<mã đơn>_<giờ phút giây>"
+    // để thanh toán lại cùng một đơn không bị VNPAY coi là trùng giao dịch.
+    static buildPaymentUrl(vnpay, order, ipAddress) {
+        process.env.TZ = 'Asia/Ho_Chi_Minh';
+        const createDate = moment().format('YYYYMMDDHHmmss');
+        const { tmnCode, secretKey, url: vnpUrl, returnUrl } = vnpay;
+
+        let vnp_Params = {
+            'vnp_Version': '2.1.0',
+            'vnp_Command': 'pay',
+            'vnp_TmnCode': tmnCode,
+            'vnp_Locale': 'vn',
+            'vnp_CurrCode': 'VND',
+            'vnp_TxnRef': `${order.id}_${createDate.slice(-6)}`,
+            'vnp_OrderInfo': 'Thanh toan cho ma GD:' + order.id,
+            'vnp_OrderType': 'other',
+            'vnp_Amount': Math.round(Number(order.total_price) * 1000 * 100),
+            'vnp_ReturnUrl': returnUrl,
+            'vnp_IpAddr': ipAddress === '::1' ? '127.0.0.1' : String(ipAddress).split(',')[0].replace('::ffff:', ''),
+            'vnp_CreateDate': createDate
+        };
+
+        vnp_Params = sortObject(vnp_Params);
+        const signData = queryString.stringify(vnp_Params, { encode: false });
+        const signed = crypto.createHmac("sha512", secretKey).update(Buffer.from(signData, 'utf-8')).digest("hex");
+        vnp_Params['vnp_SecureHash'] = signed;
+        return vnpUrl + '?' + queryString.stringify(vnp_Params, { encode: false });
+    }
+
+    // Khách bấm "Thanh toán ngay" cho đơn VNPAY chưa trả tiền
+    static async retryPayment(userId, orderId, ipAddress) {
+        const vnpay = getVnpayConfig();
+        if (!vnpay) throw Object.assign(new Error('Thanh toán VNPAY chưa được cấu hình'), { status: 400 });
+        const order = await Order.findOne({ where: { id: orderId, user_id: userId } });
+        if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+        if (order.payment_method !== 'VNPAY' || order.status !== 'pending') {
+            throw Object.assign(new Error('Đơn này không cần thanh toán'), { status: 400 });
+        }
+        return { paymentUrl: OrderService.buildPaymentUrl(vnpay, order, ipAddress) };
+    }
+
+    // Khách xác nhận đã nhận hàng: đang giao -> đã giao
+    static async confirmReceived(userId, orderId) {
+        const order = await Order.findOne({ where: { id: orderId, user_id: userId } });
+        if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+        if (order.status !== 'shipped') throw Object.assign(new Error('Đơn chưa được giao nên chưa thể xác nhận'), { status: 400 });
+        await order.update({ status: 'delivered' });
+        sendOrderEmail(order.id, 'delivered');
+        return order;
+    }
+
+    // Khách huỷ đơn chưa giao và chưa trả tiền, hoàn lại kho
+    static async cancelByCustomer(userId, orderId) {
+        return sequelize.transaction(async (t) => {
+            const order = await Order.findOne({ where: { id: orderId, user_id: userId }, transaction: t, lock: t.LOCK.UPDATE });
+            if (!order) throw Object.assign(new Error('Không tìm thấy đơn hàng'), { status: 404 });
+            if (order.status !== 'pending') {
+                throw Object.assign(new Error('Chỉ huỷ được đơn đang chờ. Đơn đã thanh toán hoặc đang giao vui lòng liên hệ cửa hàng.'), { status: 400 });
+            }
+            const items = await OrderItem.findAll({ where: { order_id: order.id }, transaction: t });
+            for (const item of items) {
+                await ProductVariant.increment('stock', { by: item.quantity, where: { id: item.variant_id }, transaction: t });
+            }
+            return order.update({ status: 'cancelled' }, { transaction: t });
+        });
     }
 
     // XÁC MINH VNPAY RETURN
@@ -314,17 +355,20 @@ class OrderService {
         const hmac = crypto.createHmac("sha512", secretKey);
         const signed = hmac.update(Buffer.from(signData, 'utf-8')).digest("hex");
 
-        const orderId = vnp_Params['vnp_TxnRef'];
+        // Mã giao dịch dạng "<mã đơn>_<giờ>", đơn cũ chỉ có "<mã đơn>"
+        const orderId = parseInt(vnp_Params['vnp_TxnRef'], 10);
         const responseCode = vnp_Params['vnp_ResponseCode'];
 
         if (secureHash === signed) {
             // Chỉ đổi trạng thái đơn đang chờ: mở lại link cũ không làm thay đổi đơn
-            return await sequelize.transaction(async (t) => {
+            let justPaid = false;
+            const result = await sequelize.transaction(async (t) => {
                 const order = await Order.findByPk(orderId, { transaction: t, lock: t.LOCK.UPDATE });
                 if (!order || order.payment_method !== 'VNPAY') return { success: false, orderId };
 
                 if (responseCode === '00') {
                     if (order.status === 'pending') {
+                        justPaid = true;
                         await order.update({ status: 'confirmed' }, { transaction: t });
                         const bought = await OrderItem.findAll({ where: { order_id: order.id }, transaction: t });
                         await UserBehavior.bulkCreate(
@@ -345,6 +389,9 @@ class OrderService {
                 }
                 return { success: false, orderId, code: responseCode };
             });
+            // Chỉ gửi email lần đầu đơn chuyển sang đã thanh toán, mở lại link cũ không gửi lại
+            if (justPaid) sendOrderEmail(orderId);
+            return result;
         } else {
             return { success: false, reason: "Invalid Signature" };
         }

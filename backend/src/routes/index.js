@@ -11,6 +11,7 @@ const orderRouter = require('./order.routes');
 const behaviorRouter = require("./behavior.routes");
 const promotionRouter = require('./promotion.routes');
 const aiRouter = require('./ai.routes');
+const reviewRouter = require('./review.routes');
 
 router.use('/roles', roleRoutes);
 router.use('/users', userRoutes);
@@ -22,5 +23,6 @@ router.use('/orders', orderRouter);
 router.use('/behavior', behaviorRouter);
 router.use('/promotions', promotionRouter);
 router.use('/ai', aiRouter);
+router.use('/reviews', reviewRouter);
 
 module.exports = router;

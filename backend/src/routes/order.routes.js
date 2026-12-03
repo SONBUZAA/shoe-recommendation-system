@@ -22,5 +22,10 @@ router.post('/checkout-cod', orderController.checkoutCOD);
 // Không cần ghi authMiddleware ở đây nữa vì đã dùng router.use ở trên rồi
 router.post('/checkout-vnpay', orderController.checkoutVNPAY); 
 router.get('/my-orders', orderController.getMyOrders);
+router.post('/:id/pay', orderController.payAgain);
+router.post('/:id/confirm-received', orderController.confirmReceived);
+router.post('/:id/cancel', orderController.cancelMine);
+// Giả lập vận chuyển (chỉ khi không chạy production)
+router.post('/:id/simulate-shipping', orderController.simulateShipping);
 
 module.exports = router;

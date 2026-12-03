@@ -8,6 +8,7 @@ const CartItem = require('./cart_item.model');
 const Order = require('./order.model');
 const OrderItem = require('./order_item.model');
 const UserBehavior = require('./userBehavior.model');
+const Review = require('./review.model');
 const initRelationships = require('./initRelationships');
 
 const db = {
@@ -20,6 +21,7 @@ const db = {
     Order,
     OrderItem,
     UserBehavior,
+    Review,
     sequelize
 };
 
