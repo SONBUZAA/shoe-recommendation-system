@@ -3,6 +3,7 @@ import { User, Mail, Camera, Lock, Save, Edit3, ShieldCheck, KeyRound, Phone } f
 import axios from 'axios';
 import toast, { Toaster } from 'react-hot-toast'; // Sử dụng toast thay cho alert để chuyên nghiệp hơn
 import { API_URL, SERVER_URL } from '../../config/api';
+import { FALLBACK_IMAGE, useFallbackOnError } from '../../utils/fallbackImage';
 import AddressBook from '../../components/address/AddressBook';
 
 const ProfilePage = () => {
@@ -99,22 +100,21 @@ const ProfilePage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#f1f5f9] py-16 px-4 flex flex-col items-center gap-6 font-sans antialiased text-slate-900">
+        <div className="min-h-screen bg-white py-12 px-4 flex flex-col items-center gap-6 font-sans antialiased text-slate-900">
             <Toaster position="top-right" />
-            <div className="w-full max-w-2xl bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.05)] overflow-hidden border border-white/20">
+            <div className="w-full max-w-2xl bg-white overflow-hidden border border-slate-300">
 
                 {/* Visual Header */}
-                <div className="relative h-48 bg-slate-900 overflow-visible">
-                    <div className="absolute inset-0 opacity-30 bg-[radial-gradient(circle_at_50%_120%,#3b82f6,transparent)]"></div>
+                <div className="relative h-44 bg-black overflow-visible">
 
                     <div className="absolute -bottom-16 left-10 flex items-end gap-6 z-10">
                         <div className="relative group">
-                            <div className="w-36 h-36 rounded-3xl border-[6px] border-white shadow-2xl overflow-hidden bg-slate-100 transition-transform duration-500">
+                            <div className="w-32 h-32 border-4 border-white overflow-hidden bg-slate-100">
                                 <img
-                                    src={preview || (user.image?.startsWith('http') ? user.image : `${BASE_URL}/${user.image}`) || 'https://i.pravatar.cc/150'}
+                                    src={preview || (user.image?.startsWith('http') ? user.image : `${BASE_URL}/${user.image}`) || FALLBACK_IMAGE}
                                     className="w-full h-full object-cover"
                                     alt="Avatar"
-                                    onError={(e) => { e.target.src = 'https://via.placeholder.com/150?text=User' }}
+                                    onError={useFallbackOnError}
                                 />
                             </div>
                             {isEditing && (
@@ -125,11 +125,11 @@ const ProfilePage = () => {
                             )}
                         </div>
                         <div className="mb-20 text-white">
-                            <h2 className="text-3xl font-bold tracking-tight uppercase italic drop-shadow-md">
+                            <h2 className="text-2xl font-semibold tracking-tight uppercase">
                                 {user.lastname} {user.firstname}
                             </h2>
                             <p className="text-slate-300 text-sm font-medium flex items-center gap-2">
-                                <ShieldCheck size={14} className="text-indigo-400" />
+                                <ShieldCheck size={14} />
                                 {user.role?.name || 'Thành viên'}
                             </p>
                         </div>

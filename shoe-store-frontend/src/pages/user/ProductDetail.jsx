@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useState, useEffect } from 'react';
+import { useFallbackOnError } from '../../utils/fallbackImage';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { ShoppingCart, ChevronRight, ShieldCheck, Truck, Plus, Minus } from 'lucide-react';
@@ -160,7 +161,7 @@ const ProductDetail = () => {
                         src={product.image?.startsWith('http') ? product.image : `${BASE_URL}/${product.image}`}
                         alt={product.name}
                         className="w-full h-full object-cover"
-                        onError={(e) => { e.target.src = 'https://placehold.co/800x800?text=Product'; }}
+                        onError={useFallbackOnError}
                     />
                 </div>
 

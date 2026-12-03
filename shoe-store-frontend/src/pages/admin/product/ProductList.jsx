@@ -1,4 +1,5 @@
 import React from 'react';
+import { useFallbackOnError } from '../../../utils/fallbackImage';
 import AdminListItem from '../../../components/layouts/admin/AdminListItem';
 import { imageUrl } from '../../../utils/imageUrl';
 
@@ -127,7 +128,7 @@ const ProductList = ({
                                         src={imageUrl(product.image)} 
                                         className="w-full h-full object-cover transition-transform duration-500" 
                                         alt={product.name}
-                                        onError={(e) => { e.target.src = 'https://placehold.co/400x400?text=No+Image'; }}
+                                        onError={useFallbackOnError}
                                     />
                                 </div>
                                 <div className="px-1">

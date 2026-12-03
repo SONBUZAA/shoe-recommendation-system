@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { FALLBACK_IMAGE } from '../../utils/fallbackImage';
 import axios from 'axios';
 import { Link } from 'react-router-dom';
 import { imageUrl } from '../../utils/imageUrl';
@@ -47,7 +48,7 @@ const RecommendationList = ({ currentVariantId }) => {
 
                     // Xử lý logic ảnh: ưu tiên ảnh từ variant hoặc ảnh chính của product
                     const rawImg = prod?.image;
-                    const imgUrl = imageUrl(rawImg) || 'https://via.placeholder.com/300';
+                    const imgUrl = imageUrl(rawImg) || FALLBACK_IMAGE;
 
                     return (
                         <Link
