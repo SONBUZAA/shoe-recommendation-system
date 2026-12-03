@@ -1,9 +1,10 @@
 /* eslint-disable no-unused-vars */
 import Logo from '../../common/Logo';
+import SearchOverlay from '../../common/SearchOverlay';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
     ShoppingBag, User, Search, Menu, Settings,
-    LogOut, Package, UserCircle, X, Home, ChevronRight, ClipboardList, Heart
+    LogOut, Package, UserCircle, X, Home, ChevronRight, ClipboardList, Heart, Truck
 } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../../../context/CartContext';
@@ -15,6 +16,18 @@ const UserHeader = () => {
     const location = useLocation();
     const { cartCount, updateCartCount } = useCart();
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+
+    // Phím / mở ô tìm kiếm (khi không đang gõ trong ô nhập khác)
+    useEffect(() => {
+        const onKey = (e) => {
+            if (e.key !== '/' || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)) return;
+            e.preventDefault();
+            setSearchOpen(true);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
     const { items: wishlist } = useWishlist();
 
     useEffect(() => {
@@ -61,18 +74,18 @@ const UserHeader = () => {
                         <Logo size="w-9 h-9 md:w-10 md:h-10" textClass="text-lg md:text-2xl" />
                     </Link>
 
-                    <nav className="hidden md:flex items-center gap-1 text-sm font-semibold bg-white border border-slate-200 rounded-full p-1">
-                        {[['/', 'Trang chủ'], ['/products', 'Sản phẩm'], ['/collections', 'Bộ sưu tập']].map(([to, label]) => (
-                            <Link key={to} to={to} className={`px-5 py-2 rounded-full transition-colors ${location.pathname === to ? 'bg-blue-800 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
-                                {label}
-                            </Link>
-                        ))}
-                    </nav>
+                    {/* Thanh tìm kiếm chung: gõ tên giày hoặc mô tả bằng lời (AI) */}
+                    <button type="button" onClick={() => setSearchOpen(true)} aria-label="Tìm kiếm sản phẩm"
+                        className="hidden md:flex flex-1 max-w-2xl mx-6 items-center gap-3 h-12 px-5 rounded-full bg-white border-2 border-slate-200 hover:border-blue-600 text-left text-slate-400 transition-colors">
+                        <Search size={18} className="shrink-0" />
+                        <span className="flex-1 truncate text-sm">Tìm giày, hãng, hoặc mô tả: giày trắng size 41 dưới 2 triệu…</span>
+                        <kbd className="hidden lg:inline text-[11px] font-semibold text-slate-400 border border-slate-200 rounded px-1.5 py-0.5">/</kbd>
+                    </button>
 
                     <div className="flex items-center gap-1 md:gap-3">
-                        <Link to="/products" aria-label="Tìm kiếm sản phẩm" className="p-2 hover:bg-gray-100 rounded-full text-gray-600">
+                        <button type="button" onClick={() => setSearchOpen(true)} aria-label="Tìm kiếm sản phẩm" title="Tìm kiếm (phím /)" className="md:hidden p-2 hover:bg-gray-100 rounded-full text-gray-600">
                             <Search size={20} />
-                        </Link>
+                        </button>
 
                         <Link to="/wishlist" aria-label="Yêu thích" className="p-2 hover:bg-gray-100 rounded-full text-gray-600 relative">
                             <Heart size={21} />
@@ -139,8 +152,21 @@ const UserHeader = () => {
                     </div>
                 </div>
             </header>
+            <div className="hidden md:block bg-white border-b border-slate-200">
+                <div className="max-w-7xl mx-auto px-4 h-11 flex items-center gap-1 text-sm font-semibold">
+                    <nav className="flex items-center gap-1">
+                        {[['/', 'Trang chủ'], ['/products', 'Sản phẩm'], ['/collections', 'Bộ sưu tập'], ['/track', 'Tra cứu đơn']].map(([to, label]) => (
+                            <Link key={to} to={to} className={`px-4 py-1.5 rounded-full transition-colors ${location.pathname === to ? 'bg-blue-800 text-white' : 'text-slate-600 hover:bg-slate-100'}`}>
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
+                </div>
+            </div>
 
             {/* SIDEBAR MOBILE */}
+            {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+
             <div className={`fixed inset-0 bg-black/60 backdrop-blur-sm z-60 transition-opacity duration-300 ${isMenuOpen ? 'opacity-100 visible' : 'opacity-0 invisible'}`} onClick={closeMenu} />
 
             <div className={`fixed top-0 left-0 bottom-0 w-70 bg-white z-70 transform transition-transform duration-500 ease-out shadow-2xl ${isMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
@@ -154,6 +180,7 @@ const UserHeader = () => {
                         <MobileNavLink to="/" icon={Home} label="Trang chủ" onClick={closeMenu} />
                         <MobileNavLink to="/products" icon={Package} label="Sản phẩm" onClick={closeMenu} />
                         <MobileNavLink to="/collections" icon={ShoppingBag} label="Bộ sưu tập" onClick={closeMenu} />
+                        <MobileNavLink to="/track" icon={Truck} label="Tra cứu đơn" onClick={closeMenu} />
 
                         <div className="pt-6 pb-2 px-4 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Cá nhân</div>
                         <MobileNavLink to="/profile" icon={UserCircle} label="Hồ sơ của tôi" onClick={closeMenu} />
