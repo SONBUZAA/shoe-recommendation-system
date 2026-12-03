@@ -4,10 +4,18 @@ const Role = require('../models/role.model');
 const path = require('path');
 const fs = require('fs');
 const { hashPassword, checkPassword } = require('../utils/hash');
+const { passwordProblem } = require('../utils/password');
+
+// Băm giả để thời gian phản hồi như nhau dù email có tồn tại hay không (chặn dò email qua độ trễ)
+const DUMMY_HASH = require('bcrypt').hashSync('khong-phai-mat-khau-that', 10);
 
 class AuthService {
     // ================= LOGIN =================
     static async login(email, password) {
+        if (typeof email !== 'string' || typeof password !== 'string' || !email || !password || password.length > 200) {
+            throw new Error('Email hoặc mật khẩu không đúng');
+        }
+        email = email.trim().toLowerCase();
         const user = await User.findOne({
             where: { email },
             include: {
@@ -17,16 +25,12 @@ class AuthService {
             }
         });
 
-        if (!user) {
+        const isMatch = await checkPassword(password, user ? user.password : DUMMY_HASH);
+        if (!user || !isMatch) {
             throw new Error('Email hoặc mật khẩu không đúng');
         }
 
         if (!user.is_active) {
-            throw new Error('Tài khoản đã bị khóa');
-        }
-
-        const isMatch = await checkPassword(password, user.password);
-        if (!isMatch) {
             throw new Error('Email hoặc mật khẩu không đúng');
         }
 
@@ -34,7 +38,7 @@ class AuthService {
         const token = jwt.sign(
             { id: user.id },
             process.env.JWT_SECRET,
-            { expiresIn: '1d' }
+            { expiresIn: '1d', algorithm: 'HS256' }
         );
 
         return {
@@ -56,9 +60,12 @@ class AuthService {
         if (!first_name || !last_name || !email || !password) {
             throw new Error('Vui lòng nhập đầy đủ thông tin');
         }
-        if (String(password).length < 6) {
-            throw new Error('Mật khẩu phải từ 6 ký tự');
-        }
+        if ([first_name, last_name, email, password].some((v) => typeof v !== 'string')) throw new Error('Dữ liệu không hợp lệ');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 190) throw new Error('Email không hợp lệ');
+        if (first_name.length > 50 || last_name.length > 50) throw new Error('Họ tên quá dài');
+        email = email.trim().toLowerCase();
+        const problem = passwordProblem(password);
+        if (problem) throw new Error(problem);
 
         const existingUser = await User.findOne({ where: { email } });
         if (existingUser) {
@@ -104,6 +111,8 @@ class AuthService {
             if (!data.oldPassword) throw new Error('Vui lòng nhập mật khẩu cũ');
             const isMatch = await checkPassword(data.oldPassword, user.password);
             if (!isMatch) throw new Error('Mật khẩu cũ không chính xác');
+            const problem = passwordProblem(data.newPassword);
+            if (problem) throw new Error(problem);
             data.password = await hashPassword(data.newPassword);
         } else {
             delete data.password;
@@ -125,9 +134,9 @@ class AuthService {
         const updatePayload = {
             first_name: data.firstname || user.first_name,
             last_name: data.lastname || user.last_name,
-            phone: data.phone ?? user.phone,
+            phone: data.phone !== undefined && data.phone !== '' ? String(data.phone).replace(/[^\d+]/g, '').slice(0, 15) : user.phone,
             image: data.image || user.image,
-            ...(data.password && { password: data.password })
+            ...(data.password && { password: data.password, password_changed_at: new Date() })
         };
 
         await user.update(updatePayload);

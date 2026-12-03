@@ -89,7 +89,7 @@ export default function ForgotPassword({ initialEmail = '', onBack, onDone }) {
                         Mật khẩu mới
                         <span className="relative block mt-1">
                             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                            <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete="new-password" className="auth-input pl-11 pr-12" placeholder="Ít nhất 6 ký tự" />
+                            <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} autoComplete="new-password" className="auth-input pl-11 pr-12" placeholder="Ít nhất 8 ký tự, gồm chữ và số" />
                             <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-fuchsia-600">
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
@@ -99,7 +99,7 @@ export default function ForgotPassword({ initialEmail = '', onBack, onDone }) {
                         Nhập lại mật khẩu mới
                         <span className="relative block mt-1">
                             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                            <input type={showPassword ? 'text' : 'password'} value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={6} autoComplete="new-password" className="auth-input pl-11 pr-4" placeholder="••••••••" />
+                            <input type={showPassword ? 'text' : 'password'} value={confirm} onChange={(e) => setConfirm(e.target.value)} required minLength={8} autoComplete="new-password" className="auth-input pl-11 pr-4" placeholder="••••••••" />
                         </span>
                     </label>
                     <button type="submit" disabled={loading || code.length !== 6} className="auth-button">

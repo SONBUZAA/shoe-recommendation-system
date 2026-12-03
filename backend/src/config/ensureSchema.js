@@ -8,6 +8,7 @@ module.exports = async function ensureSchema(sequelize) {
         if (!columns[column]) await queryInterface.addColumn(table, column, definition);
     };
     await addIfMissing('products', 'brand', { type: DataTypes.STRING(50) });
+    await addIfMissing('users', 'password_changed_at', { type: DataTypes.DATE });
     await addIfMissing('orders', 'note', { type: DataTypes.TEXT });
     await addIfMissing('orders', 'coupon_code', { type: DataTypes.STRING(30) });
     await addIfMissing('orders', 'discount', { type: DataTypes.DECIMAL(10, 2), defaultValue: 0 });

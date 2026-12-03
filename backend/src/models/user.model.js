@@ -7,6 +7,8 @@ const User = sequelize.define('User', {
     last_name: { type: DataTypes.STRING, allowNull: false },
     email: { type: DataTypes.STRING, allowNull: false, unique: true },
     password: { type: DataTypes.STRING, allowNull: false },
+    // Mốc đổi mật khẩu gần nhất, dùng để vô hiệu hoá token cũ
+    password_changed_at: { type: DataTypes.DATE },
     phone: { type: DataTypes.STRING },
     image: { type: DataTypes.STRING },
     role_id: { type: DataTypes.INTEGER, allowNull: true },
@@ -21,6 +23,7 @@ const User = sequelize.define('User', {
 User.prototype.toJSON = function () {
     const values = { ...this.get({ plain: true }) };
     delete values.password;
+    delete values.password_changed_at;
     return values;
 };
 

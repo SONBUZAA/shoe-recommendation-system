@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const User = require('../models/user.model');
 const { hashPassword } = require('../utils/hash');
+const { passwordProblem } = require('../utils/password');
 const { sendMail, mailEnabled } = require('../utils/mailer');
 
 const TTL = 15 * 60 * 1000;      // mã có hiệu lực 15 phút
@@ -11,17 +12,22 @@ const MAX_TRIES = 5;             // sai 5 lần thì mã bị huỷ
 const codes = new Map();
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const normalize = (email) => String(email || '').trim().toLowerCase();
-const devMode = () => process.env.NODE_ENV !== 'production';
+// Chỉ trả mã trực tiếp khi chủ động bật ALLOW_DEV_CODES=true (chạy thử trên máy, chưa có email). Mặc định không bao giờ lộ mã
+const devMode = () => process.env.ALLOW_DEV_CODES === 'true' && process.env.NODE_ENV !== 'production';
+// Giới hạn xin mã tính cho mọi email (kể cả chưa đăng ký) để không lộ email nào có tài khoản
+const asked = new Map();
 
 async function requestReset(rawEmail) {
     const email = normalize(rawEmail);
     if (!email) throw new Error('Vui lòng nhập email');
     if (!mailEnabled() && !devMode()) throw new Error('Cửa hàng chưa cấu hình gửi email, vui lòng liên hệ quản trị viên');
 
-    const old = codes.get(email);
-    if (old && Date.now() - old.sentAt < RESEND_AFTER) {
+    const lastAsk = asked.get(email);
+    if (lastAsk && Date.now() - lastAsk < RESEND_AFTER) {
         throw new Error('Bạn vừa yêu cầu mã, vui lòng đợi 1 phút rồi thử lại');
     }
+    asked.set(email, Date.now());
+    if (asked.size > 5000) asked.clear();
 
     const user = await User.findOne({ where: { email } });
     // Không cho biết email có tồn tại hay không
@@ -50,7 +56,8 @@ async function requestReset(rawEmail) {
 async function resetPassword(rawEmail, code, newPassword) {
     const email = normalize(rawEmail);
     if (!email || !code || !newPassword) throw new Error('Vui lòng nhập đủ email, mã và mật khẩu mới');
-    if (String(newPassword).length < 6) throw new Error('Mật khẩu phải từ 6 ký tự');
+    const problem = passwordProblem(String(newPassword));
+    if (problem) throw new Error(problem);
 
     const entry = codes.get(email);
     if (!entry || entry.expires < Date.now()) {
@@ -68,7 +75,7 @@ async function resetPassword(rawEmail, code, newPassword) {
 
     const user = await User.findOne({ where: { email } });
     if (!user) throw new Error('Tài khoản không tồn tại');
-    await user.update({ password: await hashPassword(String(newPassword)) });
+    await user.update({ password: await hashPassword(String(newPassword)), password_changed_at: new Date() });
     codes.delete(email);
     return { message: 'Đặt lại mật khẩu thành công, mời bạn đăng nhập' };
 }

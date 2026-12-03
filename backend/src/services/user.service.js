@@ -1,4 +1,5 @@
 const { hashPassword } = require('../utils/hash');
+const { passwordProblem } = require('../utils/password');
 const Role = require('../models/role.model');
 const User = require('../models/user.model');
 const path = require('path');
@@ -48,7 +49,10 @@ class UserService {
 
     static async createUser(data, file) {
         if (data.password) {
+            const problem = passwordProblem(String(data.password));
+            if (problem) throw new Error(problem);
             data.password = await hashPassword(data.password);
+            data.password_changed_at = new Date();
         }
         if (file) {
             data.image = `uploads/${file.filename}`;
@@ -63,7 +67,10 @@ class UserService {
         if (!user) throw new Error('User không tồn tại');
 
         if (data.password && data.password !== user.password) {
+            const problem = passwordProblem(String(data.password));
+            if (problem) throw new Error(problem);
             data.password = await hashPassword(data.password);
+            data.password_changed_at = new Date();
         } else {
             delete data.password;
         }

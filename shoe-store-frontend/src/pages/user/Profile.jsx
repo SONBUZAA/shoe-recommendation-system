@@ -50,8 +50,8 @@ const ProfilePage = () => {
             if (formData.newPassword !== formData.confirmPassword) {
                 return toast.error("Mật khẩu mới không khớp!");
             }
-            if (formData.newPassword.length < 6) {
-                return toast.error("Mật khẩu mới phải từ 6 ký tự!");
+            if (formData.newPassword.length < 8 || !/[A-Za-z]/.test(formData.newPassword) || !/\d/.test(formData.newPassword)) {
+                return toast.error("Mật khẩu mới phải từ 8 ký tự, gồm cả chữ và số!");
             }
         }
 

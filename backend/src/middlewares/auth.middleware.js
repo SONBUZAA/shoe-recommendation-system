@@ -14,7 +14,7 @@ module.exports = async function authMiddleware(req, res, next) {
 
         const token = authHeader.split(' ')[1];
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
 
         // Lấy user từ DB (đảm bảo user còn tồn tại)
         const user = await User.findByPk(decoded.id, {
@@ -26,6 +26,11 @@ module.exports = async function authMiddleware(req, res, next) {
                 success: false,
                 message: 'User not found'
             });
+        }
+
+        // Đổi mật khẩu thì mọi token cấp trước đó không còn hiệu lực
+        if (user.password_changed_at && decoded.iat * 1000 < new Date(user.password_changed_at).getTime() - 1000) {
+            return res.status(401).json({ success: false, message: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại' });
         }
 
         // Gắn user vào request

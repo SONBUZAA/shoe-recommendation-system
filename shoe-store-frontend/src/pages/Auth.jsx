@@ -160,7 +160,7 @@ export default function Auth({ onLoginSuccess }) {
                             Mật khẩu
                             <span className="relative block mt-1">
                                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                <input name="password" type={showPassword ? 'text' : 'password'} value={formData.password} onChange={handleChange} required autoComplete={isLogin ? 'current-password' : 'new-password'} className="auth-input pl-11 pr-12" placeholder="••••••••" />
+                                <input name="password" type={showPassword ? 'text' : 'password'} value={formData.password} onChange={handleChange} required autoComplete={isLogin ? 'current-password' : 'new-password'} minLength={isLogin ? undefined : 8} className="auth-input pl-11 pr-12" placeholder={isLogin ? '••••••••' : 'Ít nhất 8 ký tự, gồm chữ và số'} />
                                 <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-fuchsia-600">
                                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                 </button>
