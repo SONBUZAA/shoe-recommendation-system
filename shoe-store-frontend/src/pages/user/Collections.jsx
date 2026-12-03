@@ -30,9 +30,9 @@ export default function Collections() {
             ) : (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {brands.map((brand) => (
-                        <Link key={brand.name} to={`/products?brand=${encodeURIComponent(brand.name)}`} className="group bg-white border border-slate-200 rounded-3xl p-3 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-blue-600">
+                        <Link key={brand.name} to={`/products?brand=${encodeURIComponent(brand.name)}`} className="group bg-white border border-slate-200 rounded-3xl p-3 transition duration-300 hover:shadow-xl hover:border-blue-600">
                             <div className="aspect-4/3 rounded-2xl overflow-hidden bg-slate-100">
-                                <img src={imageUrl(brand.image)} alt={brand.name} loading="lazy" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                <img src={imageUrl(brand.image)} alt={brand.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-500" />
                             </div>
                             <div className="flex items-center justify-between px-2 py-3">
                                 <div>

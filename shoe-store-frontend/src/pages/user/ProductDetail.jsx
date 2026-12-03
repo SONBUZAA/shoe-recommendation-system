@@ -159,7 +159,7 @@ const ProductDetail = () => {
                     <img
                         src={product.image?.startsWith('http') ? product.image : `${BASE_URL}/${product.image}`}
                         alt={product.name}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000 ease-out"
+                        className="w-full h-full object-cover transition-transform duration-1000 ease-out"
                         onError={(e) => { e.target.src = 'https://placehold.co/800x800?text=Product'; }}
                     />
                 </div>

@@ -241,7 +241,7 @@ const Checkout = () => {
                             {cart?.items.map((item) => (
                                 <div key={item.id} className="flex gap-4 group">
                                     <div className="w-20 h-20 bg-white rounded-2xl overflow-hidden shrink-0 border border-slate-100 shadow-sm">
-                                        <img src={item.variant?.product?.image?.startsWith('http') ? item.variant.product.image : `${BASE_URL}/${item.variant?.product?.image}`} alt="" className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
+                                        <img src={item.variant?.product?.image?.startsWith('http') ? item.variant.product.image : `${BASE_URL}/${item.variant?.product?.image}`} alt="" className="w-full h-full object-cover transition-transform" />
                                     </div>
                                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                                         <h4 className="font-black text-sm truncate uppercase tracking-tight text-slate-900">{item.variant.product.name}</h4>

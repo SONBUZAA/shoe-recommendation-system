@@ -164,7 +164,7 @@ const Cart = () => {
                             <div className="w-full sm:w-44 h-44 rounded-2rem overflow-hidden bg-slate-50 relative shrink-0">
                                 <img
                                     src={item.variant?.product?.image?.startsWith('http') ? item.variant.product.image : `${BASE_URL}/${item.variant?.product?.image}`}
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                    className="w-full h-full object-cover transition-transform duration-700"
                                     alt="Product"
                                     onError={(e) => e.target.src = 'https://via.placeholder.com/300x300?text=Sneaker'}
                                 />

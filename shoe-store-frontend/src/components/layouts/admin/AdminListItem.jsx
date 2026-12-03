@@ -40,7 +40,7 @@ const AdminListItem = ({ viewMode, onEdit, onDelete, onView, children }) => {
 
     // === DẠNG GRID (CARD) ===
     return (
-        <div className="bg-white p-6 rounded-4xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative group overflow-hidden">
+        <div className="bg-white p-6 rounded-4xl border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 relative group overflow-hidden">
             {/* Nếu bạn muốn hiện luôn cả ở dạng Grid, hãy xóa opacity-0 ở đây tương tự */}
             <div className="absolute top-4 right-4 flex gap-1.5 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                 <button

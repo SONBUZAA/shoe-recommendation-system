@@ -108,7 +108,7 @@ const VariantList = ({
 
                                     <div className="flex flex-col items-center justify-center py-4">
                                         <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-tighter mb-1">Kích thước</h4>
-                                        <div className="text-5xl font-black text-gray-900 tracking-tighter italic uppercase group-hover:scale-110 transition-transform duration-500">
+                                        <div className="text-5xl font-black text-gray-900 tracking-tighter italic uppercase transition-transform duration-500">
                                             {v.size}
                                         </div>
                                     </div>

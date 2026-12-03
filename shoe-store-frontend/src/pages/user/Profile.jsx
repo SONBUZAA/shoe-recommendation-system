@@ -109,7 +109,7 @@ const ProfilePage = () => {
 
                     <div className="absolute -bottom-16 left-10 flex items-end gap-6 z-10">
                         <div className="relative group">
-                            <div className="w-36 h-36 rounded-3xl border-[6px] border-white shadow-2xl overflow-hidden bg-slate-100 transition-transform duration-500 group-hover:scale-[1.02]">
+                            <div className="w-36 h-36 rounded-3xl border-[6px] border-white shadow-2xl overflow-hidden bg-slate-100 transition-transform duration-500">
                                 <img
                                     src={preview || (user.image?.startsWith('http') ? user.image : `${BASE_URL}/${user.image}`) || 'https://i.pravatar.cc/150'}
                                     className="w-full h-full object-cover"

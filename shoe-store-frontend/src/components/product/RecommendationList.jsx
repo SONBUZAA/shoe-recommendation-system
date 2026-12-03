@@ -60,7 +60,7 @@ const RecommendationList = ({ currentVariantId }) => {
                                     src={imgUrl}
                                     alt={prod?.name}
                                     loading="lazy"
-                                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                    className="w-full h-full object-cover transition-transform duration-500"
                                 />
                             </div>
                             <h3 className="font-bold text-gray-900 line-clamp-1">{prod?.name}</h3>
